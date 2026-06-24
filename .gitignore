@@ -1,0 +1,11 @@
+# Private knowledge-management / bridge layer — never publish
+.bridge/
+artifacts/
+conversations/
+inbox/
+knowledge/
+# Live speaker-aid deck — held, present live only
+talk/
+# Internal working docs
+CHANGES.md
+PUBLICATION-MANIFEST.md

@@ -1,0 +1,296 @@
+# The Tool Plane: Treating an Agent's Capabilities as Infrastructure
+
+*An essay from a personal engineering lab — the thinking, not the tooling.*
+
+I run a small lab. It is not a product, not a company, and not anyone's
+roadmap. It is where I work out, with my hands, the questions I'm tired of
+having opinions about. One sat unexamined for a long time because it looked
+too obvious to be interesting: **what, exactly, is an agent allowed to *do*,
+and who owns the machinery that lets it?**
+
+The model gets all the attention, but an agent that can only think is an
+expensive autocomplete. The moment it becomes useful is the moment it can
+*act* — read a file, open a change, send a message, restart a service. That
+capability arrives through tools: a layer of adapters between the model and
+the systems it touches. And here is the thing I missed for too long: **that
+layer is infrastructure.** It has uptime, a blast radius, and an audit story —
+or the conspicuous absence of one. It deserves the same ownership, resilience,
+and lifecycle discipline I'd never dream of skipping for a database or a load
+balancer.
+
+We don't treat it that way. We treat it as a pile of integrations.
+
+---
+
+## How the tool layer actually accretes
+
+Nobody designs a tool plane. It accretes. You wire up one tool to read a
+repository, another for messaging, a third wrapping some API maintained by a
+stranger and last touched a year ago. Each arrives as a point integration,
+justified on its own, and the sum is never designed — it's just *there*, the
+way a garage fills with cables.
+
+The result has three properties, and all three are quietly corrosive.
+
+**It's opaque.** Most of these tools are someone else's code, speaking a
+protocol you don't control, acting on your behalf in ways you cannot fully
+see. When one misbehaves under load — say, a wrapper that crashes whenever a
+client disconnects mid-stream, or leaks orphaned subprocesses because a
+shutdown callback never fires — you inherit a failure you didn't write and
+can't easily fix.
+
+**It has no audit.** This is the one that should keep you up at night. An
+agent changes a live system through a tool, and *nothing records that it
+happened* — no event, no durable trace you could replay to reconstruct what
+the agent did and why. The tool returns a result, the model moves on, and the
+action evaporates into the conversation. When you later ask "what touched
+this?", the honest answer is: I don't know, and I can't find out.
+
+**It has no lifecycle.** These tools start when something starts them and die
+when something kills them. No managed health, no graceful recovery, no front
+door. A restart upstream wedges a live session pinned to a connection that no
+longer exists, and the only repair is to tear the whole thing down.
+
+Why this matters more for agents than for ordinary software: **an agent's
+tools are its hands.** A service with a flaky dependency degrades; an *agent*
+with a flaky, unaudited, unowned tool plane takes real actions on real systems
+with no record and no reliability guarantee. The capability is the risk — and
+you cannot reason about what the agent is safe to do until you can reason about
+the surface it does it through.
+
+---
+
+## The reframe: capabilities are a plane, not a pile
+
+The shift that changed how I build is small to state and large to live by.
+Stop thinking of tools as integrations. Think of the whole capability surface
+as a **plane** — a first-class layer with an owner, an SLO, an audit contract,
+and a lifecycle — between every agent and every system it can reach.
+
+```
+   agents / sessions
+        │
+        ▼
+   ┌──────────────────────────────┐
+   │      the tool gateway        │  policy · identity · audit · routing
+   └──────────────────────────────┘
+        │            │           │
+        ▼            ▼           ▼
+   owned tool    owned tool   third-party
+   (you wrote)   (you wrote)   (wrapped)
+        │            │           │
+        ▼            ▼           ▼
+   ┌──────────────────────────────┐
+   │   the systems being acted on  │
+   └──────────────────────────────┘
+        │
+        ▼
+   event stream  ◄── every write emits here
+```
+
+Drawn this way, four questions become unavoidable — each an engineering
+commitment, not a configuration toggle: who owns the critical tools; what
+every action leaves behind; how a session survives the plane's own failures;
+and what sits in front enforcing identity and policy. The rest of this essay
+is those four questions, in the order I learned to ask them.
+
+---
+
+## Own the tools that matter
+
+The first instinct, when you need a capability, is to grab an existing tool.
+Often that's correct — no virtue in re-writing a wrapper for a system you
+barely use. But for the tools the agent leans on hardest, "grab an existing
+one" is a trap, and I walked into it.
+
+A third-party tool is opaque in exactly the dimensions you most need to
+control: its **behaviour** (it does what its author decided, bugs included),
+its **audit** (it emits what its author chose, usually nothing), and its
+**policy** (it exposes the surface its author shaped, often all or nothing).
+For a tool on the critical path, those three aren't nice-to-haves; they're
+the whole point.
+
+So my rule now: **own your critical providers.** For the handful of
+capabilities an agent uses constantly and consequentially, I write the tool
+myself, on a shared internal core, so I control all three. A worked
+illustration, invented but true to the shape: the agent works against three
+near-identical document-store backends speaking roughly the same operations
+with small dialect differences. The accreted approach gives you three
+unrelated tools — one yours, two from strangers, each with a different subset
+of operations and different silences. The owned approach is one shared core —
+a single interface defining the common operations once — with thin per-backend
+adapters for the dialects, so every backend has the *same* complete surface,
+audit behaviour, and policy hooks. The cost is real: you maintain the core.
+The return is that the most-used capability in the system is one you fully
+understand and can change.
+
+Owning is not maximalism. Most tools I wrap and leave alone. The discipline is
+knowing *which* tools have earned ownership — where opaque behaviour, missing
+audit, or uncontrollable policy would actually hurt — and paying for those,
+while the long tail stays borrowed.
+
+---
+
+## Every write is an event
+
+This is the commitment I'd keep if I had to throw the rest away.
+
+> **A tool that changes the world and tells no one is not a tool. It's an
+> unlogged mutation. Every write-capable action must emit an event before it
+> is allowed to count as done.**
+
+When I first looked honestly at my own tool plane, *none* of the write-capable
+tools emitted anything. Hundreds of actions that could mutate live systems,
+not one leaving a durable, replayable trace — the only record buried in a
+transcript that would be compacted away. That is not a logging gap. It is an
+*accountability* gap, and accountability is what makes autonomy survivable.
+
+The fix is a convention, applied uniformly:
+
+- **Only writes emit, and only on success.** Reads change nothing and the
+  volume would drown the signal; a failed action changed nothing either. A
+  `get` or `list` is silent; a successful `create`, `delete`, or `restart`
+  always emits.
+- **A stable, redacted envelope.** Every event carries the same shape — what
+  tool, what arguments, a one-line summary, the outcome — so one consumer can
+  read the whole plane. Secrets are stripped before publish; an audit trail
+  that leaks credentials is a liability, not an asset.
+- **Best-effort, never blocking.** If the bus is down, the action still
+  completes and the publish failure is logged. Emission is a fire-and-forget
+  side effect, not a synchronous dependency that can wedge the agent's hands.
+
+The cleanest way to make this *uniform* rather than *aspirational* is to put
+it in one place — a thin wrapper every write tool wears, so emission is a
+property of the plane, not a thing each tool author remembers (or forgets).
+The result is something I now consider non-negotiable: **every consequential
+action the agent takes is reconstructable from an event stream.** You answer
+"what touched this, when, through whom?" with a query instead of a shrug —
+which is exactly what lets me grant more reach without losing sleep, because
+reach I can't account for isn't capability, it's exposure.
+
+---
+
+## Rationalise the transport; don't sandwich it
+
+Between the agent and the tool sits a transport. The accreted version is a
+*sandwich*: a generic adapter wrapping each tool onto a network protocol,
+fronted by something that aggregates them — two layers, each with its own bugs,
+multiplied across every tool.
+
+I ran exactly this sandwich and it oscillated under load. The wrapping layer
+had a crash-on-disconnect bug and a subprocess-leak bug, both long-known,
+neither fixed upstream. With a handful of tools, tolerable. As the count grew,
+the failures cascaded: at any moment one tool was restarting, so the agent
+could never get a stable list of what it could do. The plane had become *the*
+source of unreliability — the hands kept going numb.
+
+The lesson wasn't "patch the wrapper" — patching a stale dependency to keep an
+architecture you don't believe in is the workaround-as-destination failure
+mode. The lesson was **collapse the layers.** A capable front-end can host the
+tools directly — own their subprocess lifecycle and protocol plumbing — so
+there's one layer with explicit start/stop/health and proper cleanup. The
+tools don't change; the machinery hosting them does. And the migration mattered
+as much as the destination: **one tool per change-window, snapshot first,
+observe, then the next.** "Migrate everything at once" is precisely how the
+cascade started. Changes to the tool plane deserve the same caution as changes
+to any other infrastructure — because that's what they are.
+
+---
+
+## Sessions must outlive the plane
+
+Here's a failure I didn't see coming until it bit me. An agent session, at
+startup, learns the tool surface *once* — it connects, lists what's available,
+caches the connection, and never re-establishes it. Efficient, right up until
+the plane underneath restarts or a credential expires. Then the session is
+wedged: holding a handle to a thing that no longer exists, with no in-process
+recovery. A live conversation dies because of a blip three layers down.
+
+The cure is a thin **resilience shim** between every session and the gateway —
+the moral equivalent of a connection pooler. It presents a stable local face
+to the session (which never sees the churn) while holding the durable,
+self-healing connection to the plane: refreshing credentials before they
+expire, re-establishing a dropped session transparently, pooling upstream
+connections so one slow call doesn't block the rest. Crucially it's **thin and
+removable** — it relays and heals, nothing more, carrying no policy (that lives
+in the gateway). Delete it, point sessions straight at the gateway, and the
+only thing you lose is the resilience.
+
+Two hard-won details. First, **error classification must be structural, not
+textual.** My first version decided "the session is lost" by substring-
+matching the error text — and broke when a perfectly good tool *result*
+contained the same phrase, triggering a reconnect storm against itself.
+Classify on the structure of the response, never on what a string happens to
+say. Second, **a stale-but-present capability list beats a fresh-but-absent
+one.** Because sessions list tools exactly once, a cached last-known-good
+surface means a slow or down plane can never strand a session toolless.
+Degraded is recoverable; empty is not.
+
+---
+
+## A fabric for the long, stateful interactions
+
+Most tool calls are transactional: ask, get an answer, done. But the most
+interesting agent work isn't — it's a *long-running, stateful, interactive
+session* that survives across many turns, holding context and picking up hours
+later. A request/response model can't hold that; the state has to live
+*somewhere durable*, outside any single call. I think of this as a **session
+fabric**: a managed layer that owns long-lived sessions as first-class durable
+objects — stable identity, recoverable transcript, known lifecycle — rather
+than ephemeral calls. It and the transactional tool plane are siblings: one
+for discrete actions, one for sustained interactions, both first-class
+infrastructure, both audited onto the same event stream.
+
+Two principles I'd carry into any version. **Read the durable artifact, don't
+scrape the surface** — a long session writes a structured transcript; read
+*that* for state and telemetry, never screen-scrape a UI built for human eyes.
+And **make it engine-neutral from day one** — define the session contract as
+an interface and a normalized event model, so the engine behind a session is
+an adapter, not an assumption baked through the stack. The medium will change
+underneath you; the fabric shouldn't have to.
+
+---
+
+## What I'm learning in the lab
+
+A few honest things, from building this rather than theorising about it:
+
+- **The capability layer was the real engineering, and I underrated it.** I
+  spent my attention on the model and treated tools as plumbing. The plumbing
+  was where reliability, safety, and audit actually lived. The model was the
+  easy part.
+- **"No event" felt fine until I needed the event.** Silent writes cost
+  nothing the day you make them and everything the day something breaks and
+  you reach for a trace that isn't there. I now refuse to ship a write tool
+  that doesn't emit. It's not a feature; it's the price of the capability.
+- **The plane's own failures are the ones that surprise you.** My most
+  embarrassing outages weren't the agent doing something wrong — they were the
+  plane underneath restarting, expiring, or oscillating, and taking live work
+  down. Durability there is not optional polish; and string-matching its
+  errors will betray you — classify failures structurally, never trust the
+  text of a message to mean what it says.
+
+I'm building a reference implementation as I go. It's in-progress and not
+something I'm pointing anyone at — the thinking is ahead of the code, which is
+the right order.
+
+---
+
+## Where this goes
+
+I think the industry is going to spend the next few years discovering,
+expensively, that **an agent is exactly as good and as safe as its tool
+plane** — infrastructure that was quietly never treated as such. The models
+keep getting better at deciding what to do. What separates an agent you can
+trust with real systems from a clever demo is the part nobody films: the owned
+providers, the events behind every write, the durable sessions, the resilient
+gateway that turns a pile of integrations into a plane you can reason about.
+
+The endgame isn't "the agent has every tool." It's a plane where every
+capability is owned where it matters, every action is evidence, every session
+survives the plane's worst day, and a single front door enforces identity,
+policy, and audit across the whole surface — so that granting the agent more
+reach is a decision I make with my eyes open, because the surface it reaches
+through was built to make trust rational. I don't know how far this has to go
+to carry full autonomy. I'm fairly sure the only way to find out is to build
+it, run it, and watch it fail in instructive ways.
