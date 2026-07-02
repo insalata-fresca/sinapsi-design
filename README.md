@@ -9,7 +9,10 @@ papers are what I've concluded so far.
 Each essay is the *thinking*, not the tooling: a principle, the design
 rationale behind it, the tradeoffs, and what I'm still learning. Examples are
 deliberately neutral and invented. There is a reference implementation behind
-much of this; it is in-progress and not public.
+much of this — the MCP servers and shared .NET libraries — at
+**[sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp)**: where these
+essays reason about agentic software in prose, that one reasons about it in code
+you can compile and run.
 
 I change my mind when the lab tells me I'm wrong, so treat these as
 provisional and opinionated rather than settled.
