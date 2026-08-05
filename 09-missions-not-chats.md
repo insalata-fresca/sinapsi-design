@@ -233,6 +233,19 @@ Honest things, first-person, from doing this rather than describing it:
 - **Component-proven is not mission-proven.** I can verify every piece in
   isolation and still not have proved the loop runs end-to-end on a real job.
   Only running it for real closes that gap, and it's wider than it looks.
+- **Delegating is the context-preserving move, not the expensive one.** I used to
+  resist spawning a fresh executor because it felt like overhead. It's the
+  reverse: a sub-agent runs in its own isolated window and only its *result* comes
+  back, so the orchestrator's context stays clean. The bloat I was afraid of comes
+  from the orchestrator doing the work *itself* — the thing that also destroys its
+  ability to supervise. Spawning the mission is how the supervisor stays a
+  supervisor.
+- **Which model runs a mission is a judgement to make and record, not a default
+  to inherit.** Left alone, every executor silently ran on the same (most
+  expensive) model the orchestrator did. Choosing per mission — by novelty, blast
+  radius, trust-sensitivity, the cost of a wrong answer — and writing down the
+  one-line why is what lets a mis-sized pick surface later instead of hiding in
+  the bill.
 
 I'm building a reference implementation of this loop as I go. It's in-progress
 and not something I'm pointing anyone at — the design is currently ahead of the

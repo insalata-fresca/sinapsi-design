@@ -238,6 +238,15 @@ A few honest things from building this rather than diagramming it:
 - **The boring part is the whole part.** None of this is clever. It's just
   *refused shortcuts*, made structural so they can't be taken — and that, it
   turns out, is what "you can let the agent ship" is actually made of.
+- **A backend behind a shared gateway is not a one-step deploy, and the obvious
+  health check lies.** When the thing you're swapping sits behind a front door
+  that pins its tool schema at connect-time, "restart it and call it once" quietly
+  ships a broken fleet: a fresh call succeeds against the new backend while every
+  existing client is still *advertised* the old shape. The canonical deploy is
+  three steps — restart the backend, safely re-read the gateway so it re-learns
+  the schema, and then assert the *advertised* surface, not merely that a call
+  returned. A call-canary false-greens here, which is the most dangerous kind of
+  green: the one that confirms the thing you didn't actually check.
 
 I'm building this out as I go. It's in-progress and not something I'm pointing
 anyone at — the discipline is ahead of the polish, which is the right order.

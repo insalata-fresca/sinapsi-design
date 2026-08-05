@@ -164,6 +164,20 @@ Three properties make it worth the machinery:
   internal hostname into public transparency logs forever — a free topology
   map for any passive observer. The internal CA keeps the map private.)
 
+One thing mutual certificates do *not* give you, and it bit me: they prove the
+*workload*, not the *person behind it*. Two humans acting through the same
+bridge both arrive as the bridge's single identity — the connection is
+authenticated, and yet the audit trail can't tell them apart, so an agent on the
+far side politely addresses two different people by the same name. Certificate
+identity is the right proof that *this service is that service*; it is the wrong
+proof for *this action was taken for that person*. Where the principal matters,
+you need a second, finer layer riding on top: each turn signed **on behalf of**
+the specific human it's relayed for — an attested relay carrying that person's
+identity in the claim, explicitly not the bridge impersonating them — and, on
+receipt, verified per-principal rather than trusted because the pipe was mutual.
+Authenticate the workload with the certificate; attribute the act with a
+signature over who it was really for.
+
 The honest caveat: mTLS isn't always right. Where a caller is genuinely
 external, or a one-way signed-payload webhook suffices, a token or signature
 can be correct. The principle isn't "mTLS everywhere" — it's that
@@ -206,7 +220,9 @@ Why this is categorically better:
   time and is emitted to an audit log. You answer "why was this allowed"
   with a record — and you can alarm on the patterns: a spike of denials, or,
   tellingly, authorization calls dropping to *zero*, which means something
-  stopped asking and is now trusting by default.
+  stopped asking and is now trusting by default. Treating those decisions as a
+  first-class stream to query and alarm on — rather than a log you read after the
+  fact — turned out to matter enough to be [its own essay](12-the-decision-trail.md).
 
 Two disciplines learned the hard way. First, **the engine must actually be
 in the path.** I once had a perfectly good relationship model deployed and
@@ -219,6 +235,46 @@ suggestions, not walls. Enforcement lives in the infrastructure: the gateway
 that checks every call, the service that re-checks ownership of the specific
 resource. Decided by relationship, enforced by the system — never by asking
 the agent nicely.
+
+---
+
+## The reach is bounded by the credential, not the prompt
+
+The four principles above quietly assume something that isn't always true: that
+the policy engine can *express* the limit you need. Sometimes it can't, and the
+most expensive way to find that out is to discover — after the fact — that the
+limit you thought you'd set was never a limit at all.
+
+The case that taught me this was letting an agent reach an *external* system. I
+wanted a drafting agent that could open a change against exactly one repository
+and nothing else. The tempting design is a broad credential plus an instruction:
+"only write to this one repo." But an instruction in a prompt is not a control —
+it's a wish the model may or may not honour, and a jailbreak erases entirely.
+And the enforcement point in front of the tool authorized the *tool*, not its
+*arguments*: it could say "you may use the open-a-change tool," but it had no
+way to say "…only against that repo." So "only this repo" was expressible
+neither as a prompt nor as a policy rule. It was, in the honest accounting,
+*unbounded*.
+
+The move that actually bounds it is to **push the limit into the credential
+itself.** The agent gets a machine identity whose *only* permission is to write
+to that one repository. Now "only this repo" isn't a regex anyone maintains or a
+sentence the model might ignore — it's a *permission*. Point the agent at a
+different repo and the system answers with a flat refusal, because the identity
+was never granted anything there. The same shape solves the sibling problem of
+scoping a *read*: when a search tool has no argument to pin it to a safe corpus,
+you don't add a rule it can't enforce — you give the agent an index that
+*contains only the safe data*, so a query for anything else returns nothing
+because the rows simply aren't there. The corpus is the boundary.
+
+So the principle underneath the four: **whatever bound you need, try to make it a
+credential or a corpus — and where you genuinely cannot, treat the reach as
+unbounded and design as if it is.** A limit that lives only in a prompt, or only
+in the hope that the argument you didn't check happens to be safe, is not a
+limit. It's a story you're telling yourself about one. Two independent layers in
+the right order is the durable version: the identity bounds *where* the agent can
+reach, and the relationship engine bounds *what* it may do once there — and
+neither is a string the agent could talk its way past.
 
 ---
 

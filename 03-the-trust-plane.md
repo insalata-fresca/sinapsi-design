@@ -99,6 +99,53 @@ passed.
 
 ---
 
+## One question, three answers: the shape of the policy
+
+"Policy-enforced" is a comfortable phrase that hides the question it's standing
+on: *what, exactly, does the plane decide?* For a long time I let several
+overlapping mechanisms each answer some version of "is this allowed," and the
+result was the worst of both worlds — the same question answered in three
+places, three ways, and nobody able to say which answer actually counted. The
+clarity came the day I stopped treating authorization as one vague question and
+split it into three that are genuinely different, and gave each exactly one
+owner.
+
+- **May this *identity* use this *tool* at all?** The coarse gate: it knows who
+  is asking and which capability they want, and nothing about the specifics. I
+  decide it by reasoning over *relationships* — who acts for whom, which role may
+  use which tool — rather than a flat list, for reasons the [identity and
+  secrets](11-identity-and-secrets.md) essay takes apart in full. The point here
+  is only that this question is about *identity × capability*, and stops there.
+- **Is *this specific command* a read, a write, or a secret-read?** The question
+  almost everyone skips. Systems check that you may *reach* a tool and never
+  check what the call actually *does* — but a harmless read and an
+  unrecoverable delete arrive through the very same authorized tool. Only a layer
+  that inspects the command itself, and classifies its *effect*, can tell them
+  apart. That layer has to live inside the tool surface, because it is the only
+  place the command string exists to be read.
+- **Does this effect need the human, or is it in the never-unattended set?** The
+  last question is about consequence, not identity or syntax: reversible things
+  flow, mutating things ask, and a small floor of catastrophic effects is refused
+  outright. It's the gradient the next two sections describe.
+
+The rule that makes this hold together: **each question is answered in exactly
+one place, and its answer travels forward as a typed verdict** — *allow*,
+*needs-a-human*, *deny* — that later layers honour rather than re-litigate. They
+*can't* be collapsed into one check even if you wanted to: the identity layer
+can't see the command, the command layer runs after identity is already resolved
+and can't see who's asking, and the human-floor lives on a surface the others
+don't. Three questions, three owners, one verdict flowing through.
+
+And the corollary that cost me real embarrassment before I learned it: the layer
+that decides "what does this command do" must sit at the **shared choke point
+every client passes through**, not inside any one client. The moment I put that
+check in a single entry path, the other paths — a voice relay, a chat bridge,
+anything reaching the same tools a different way — inherited *no* check at all. A
+guard only the front door has is a guard the side doors don't, which is the same
+lesson as the session-surface section below, arriving one layer earlier.
+
+---
+
 ## Tiered by power: the least-powerful path that reaches
 
 A single mediated plane is necessary but not sufficient, because "access" isn't
@@ -254,7 +301,17 @@ Honest things, from building this rather than diagramming it:
   days the durable record of every action is dead weight I'm paying for and not
   reading. The first incident where I could replay exactly what happened, in
   order, attributed, paid for all of it at once. You build it on faith and
-  collect on it rarely and enormously.
+  collect on it rarely and enormously. The sharper version of the lesson — that
+  the *decisions* the plane makes, not just the actions it permits, are the thing
+  worth streaming and querying — grew into [its own essay](12-the-decision-trail.md).
+- **Redundant guards drift, and the cheap one loses.** My instinct was to defend
+  in depth by putting the "is this a dangerous command" check in more than one
+  layer. Watching them run side by side taught me the opposite: two layers
+  answering the *same* question diverge, and the earlier, coarser one answers it
+  *worse* — one of mine spent a week in observation and flagged nothing but false
+  positives, "protecting" me from perfectly ordinary work. The fix wasn't a
+  better second guard; it was to stop having two, and let one authored source
+  answer the question for everyone who needs it.
 - **"Earn the gate from telemetry" requires telemetry I keep forgetting to
   emit.** The posture only works if the actions actually report themselves. Half
   my early gaps were not missing walls but missing *signal* — I couldn't earn a

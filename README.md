@@ -97,6 +97,21 @@ Start with the overview, then the manifesto; the rest can be read in any order.
     service mutual auth, authorization by relationship rather than static
     config.
 
+12. **[The Decision Trail](12-the-decision-trail.md)**
+    When an agent acts on its own, the observability that matters isn't CPU and
+    latency — it's *why* each action was allowed. Emit every decision (access,
+    effect, human floor, parity, conformance) as a typed, correlated event; make
+    "why was this allowed?" a single query; shadow before you enforce, put a
+    clock on it, and alarm when the checks go silent.
+
+13. **[Continuous Trust](13-continuous-trust.md)**
+    Seeing every decision isn't the same as governing it. The authority to
+    auto-proceed is a per-change-class balance that's *earned*, decays if
+    unproven, and can be revoked in a single move; the judge is audited by
+    something with no stake in the verdict; auto-proceeded decisions are sampled
+    for human eyes, the gate is red-teamed on purpose, and the human floor runs
+    on a clock.
+
 ---
 
 *A note on what's here and not here: these essays are deliberately

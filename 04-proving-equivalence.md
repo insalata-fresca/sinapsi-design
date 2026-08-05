@@ -263,6 +263,14 @@ A few honest things from building this rather than theorising about it:
   evidence policy down *before* the runs start is what stops me from
   retroactively deciding that "a while" was enough. The gate exists to
   out-stubborn my own impatience.
+- **The same shape guards more than migrations.** I built this to prove a rewrite
+  was safe, and then found the identical discipline promoting a new *policy* layer
+  from watching to enforcing: run it in shadow, diff what it *would* have decided
+  against what actually happened, and refuse to let it enforce until that diff is
+  clean. "Old versus new on real input, gated on evidence" turns out to be the
+  general move for any change where being wrong is expensive and reversibility is
+  running out — which is also why the [decisions a system
+  makes](12-the-decision-trail.md) belong on the same kind of stream the diffs do.
 
 I'm building a reference implementation of these ideas as I go. It's
 in-progress and not something I'm pointing anyone at — the value here is the

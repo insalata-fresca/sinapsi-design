@@ -223,6 +223,17 @@ Honest things, first person, from doing this rather than theorizing about it:
   a decision point" sounds bureaucratic until you watch it delete a screen
   nobody could justify. It's the same discipline as dead-code elimination,
   pointed at UI.
+- **One screen, one job — and my worst screen broke exactly that rule.** The page
+  I was least happy with was trying to be an overview *and* a place to act *and* a
+  place to build, all at once; naming the single job each surface exists for was
+  what unstuck it. A journey maps to one screen archetype, not a fusion of three.
+- **Confirmation without habituation means restating the risk, not asking "are
+  you sure."** A bare confirm trains the reflex that dismisses it; a confirm that
+  shows the *actual* stakes — the diff, the check results, what's about to
+  change — makes the user read. And the friction should be proportional: a
+  reversible action gets a tap, an irreversible one gets the full stop. Same
+  attention-is-scarce logic the [trust plane](03-the-trust-plane.md) applies to
+  approvals, pointed at the screen.
 
 I'm building these ideas into a working method as I go. It's in progress and
 not something I'm pointing anyone at yet — the thinking is, correctly, ahead of

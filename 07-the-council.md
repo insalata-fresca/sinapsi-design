@@ -211,6 +211,17 @@ A few honest things, first person, from running this rather than admiring it:
   partly-conflicting expert opinions into a weighed, honest, decision-grade
   answer — that's the part that's actually hard, and the part I'm still
   getting better at.
+- **Where a deterministic gate exists, the council stops voting and starts
+  selecting.** Weighing opinions is the right move when the answer is a matter of
+  judgement. But when there's an *objective* check — the kind the [deterministic
+  UI](06-deterministic-ui.md) loop runs — the sharper pattern is to sample several
+  candidates and keep the one the gate scores highest: a verifiable reward, not a
+  show of hands. Same fan-out, but the judge is a measurement instead of a vote.
+- **Be honest about a member that's down.** A model on one provider once failed to
+  *authenticate* and I nearly recorded it as "that engine is gone." Silent absence
+  and a confident death-verdict are both lies; the honest thing is to surface a
+  member as erroring, *with its cause*, and never let a panel quietly shrink
+  without saying so. A council that hides its own gaps isn't a reliability tool.
 
 I'm building a reference implementation of these ideas as I go. It's
 in-progress and not something I'm pointing anyone at yet.

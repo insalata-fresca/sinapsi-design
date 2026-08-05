@@ -123,15 +123,28 @@ computed and which are merely claimed —
 **[Documentation That Cannot Lie](01-documentation-that-cannot-lie.md)**.
 
 **The agent must never hold raw power.** Handing it credentials is the original
-sin; instead every action routes through an identity-scoped, policy-enforcing,
-audited plane that grants the least power that still reaches the goal —
+sin; instead every action — especially every reach into an *external* system —
+routes through an identity-scoped, policy-enforcing, audited plane that grants
+the least power that still reaches the goal, so an agent can be trusted with
+real access precisely because it structurally cannot exceed it —
 **[The Trust Plane](03-the-trust-plane.md)**. Its tools are infrastructure in
-their own right, where every write emits an event and sessions survive behind a
-resilient gateway — **[The Tool Plane](10-the-tool-plane.md)** — and a fleet
-that needs a human to paste a secret neither scales nor audits, so identity is
-scoped per actor, secrets are delivered at runtime, and authorization is
-decided by *relationship* rather than static config —
-**[Identity and Secrets](11-identity-and-secrets.md)**.
+their own right, where every write emits an event, a single gateway checks
+every tool call for every client, and sessions survive behind a resilient front
+door — **[The Tool Plane](10-the-tool-plane.md)** — and a fleet that needs a
+human to paste a secret neither scales nor audits, so identity is scoped per
+actor, secrets are delivered at runtime, and authorization is decided by
+*relationship* rather than static config —
+**[Identity and Secrets](11-identity-and-secrets.md)**. And because an agent
+that acts on its own is only as trustworthy as your ability to see *why* each
+action was allowed, every decision the machinery makes — allow, deny, ask —
+becomes a typed, correlated, queryable event, so "why was this permitted?" has
+an answer with a rule attached instead of a shrug —
+**[The Decision Trail](12-the-decision-trail.md)**. And seeing those decisions is
+not the same as governing them: the authority to act on its own is a per-class
+trust that has to be *earned by proven reliability, audited by something with no
+stake in the verdict, and revocable in a single move* — with the auto-path
+sampled for human eyes, the gate red-teamed on purpose, and the human floor held
+to a clock — **[Continuous Trust](13-continuous-trust.md)**.
 
 **"Looks the same" is not proof.** For the migrations and refactors that
 actually scare me, I run old and new side by side on real input and gate the
@@ -156,7 +169,7 @@ versioned packages, image-first deploys driven by a release event — is the
 precondition for ever letting an agent ship at all —
 **[One Stack, Reproduced](08-the-self-coded-stack.md)**.
 
-Read together, these aren't nine clever mechanisms. They're nine answers to the
+Read together, these aren't a pile of clever mechanisms. They're answers to the
 same question: *what makes the surface under the agent reversible, legible, and
 bounded enough that letting go is the rational choice?*
 
@@ -212,5 +225,7 @@ calendar.
 *These essays are deliberately de-positioned: a personal engineering lab and a
 way of thinking, not a product or anyone's roadmap. They contain no employer or
 client material and no operational specifics of any real system; every
-illustrative example is invented. There's a reference implementation behind
-much of this — in-progress, and not public.*
+illustrative example is invented. There's a reference implementation behind much
+of this — the MCP servers and shared libraries — that reasons about these ideas
+in code you can compile and run; it's in-progress and curated, not a mirror of a
+live system.*

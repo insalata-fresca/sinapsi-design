@@ -170,6 +170,43 @@ reach I can't account for isn't capability, it's exposure.
 
 ---
 
+## The front door: one gateway, every client, every tool checked
+
+The reframe named four questions and I've answered two. The fourth — *what sits
+in front, enforcing identity and policy* — is the one the [trust
+plane](03-the-trust-plane.md) essay is entirely about, but it has a specifically
+*tool-plane* shape worth drawing out here, because two things about it only
+become obvious once you treat the capability surface as a plane.
+
+The first: **an agent doesn't reach its tools one way.** A workspace session, a
+voice relay, a chat bridge, a remote peer — different clients, the *same* tools
+behind them. So the enforcement cannot live in a client. If the identity check
+and the per-call authorization sit inside one entry path, every other path
+reaches the same tools with no check at all. The front door has to be the *one
+gateway every client funnels through*, deciding per call whether *this* identity
+may use *this* tool — not the weak question "is the caller known" but the real
+one, "is this capability granted to this principal," answered by relationship the
+way the [identity essay](11-identity-and-secrets.md) argues. One door, so there's
+one place the answer is decided and no side door that skips it.
+
+The second is the one I didn't see coming, and it changed how I think about
+exposing a plane to anyone outside it. **The catalogue is attack surface, not
+just a menu.** I once pointed an external party at a gateway with every dangerous
+tool firmly *denied*, and felt safe — and it learned my internal topology
+anyway. Because denying a tool stops its *execution*, not its *enumeration*: the
+"what's available here" call sailed through unfiltered, and a tool's very *name
+and description* disclose that the thing behind it exists. A tool an outsider can
+list but never call is still a leak — a free map of your internals for anyone who
+asks the door what it offers. Which means for an external caller, "expose
+everything and deny most of it" is not just risky, it's ineffective; no deny-list,
+however tight, un-tells a name already told. The fix is a **narrow front door
+that advertises only the handful of tools that caller should even know exist**,
+with descriptions authored for *that* audience and checked to name nothing
+internal. What an agent — or an outsider — is allowed to *enumerate* is part of
+the policy, not a detail beneath it.
+
+---
+
 ## Rationalise the transport; don't sandwich it
 
 Between the agent and the tool sits a transport. The accreted version is a
@@ -269,6 +306,17 @@ A few honest things, from building this rather than theorising about it:
   down. Durability there is not optional polish; and string-matching its
   errors will betray you — classify failures structurally, never trust the
   text of a message to mean what it says.
+- **A stateful backend behind a shared gateway can fail silently, at scale, for
+  a very long time.** My worst one: a redeploy left every connected client
+  pointed at a session id that no longer existed, so the gateway quietly dropped
+  that backend's tools from the surface and skipped them at a warn level that
+  *looked like nothing*. Thousands of consecutive failures, no alarm — because a
+  skip isn't an error and nobody was watching for the *absence* of a capability.
+  Restarting the gateway wouldn't have fixed it; the stale id lived in each
+  client's token, not the gateway's memory. The narrow fix was to make tool-only
+  backends *stateless* so a redeploy costs nothing. The general lesson is darker:
+  the failures that run longest are the ones that look like silence, and a plane
+  that can't alarm on *a capability going quiet* can't see them at all.
 
 I'm building a reference implementation as I go. It's in-progress and not
 something I'm pointing anyone at — the thinking is ahead of the code, which is

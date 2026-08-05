@@ -132,6 +132,19 @@ explicit, written down, and checkable.** The screen is correct iff it conforms t
 the spec and the canon, and "correct" is something the system decides, not
 something I have to feel.
 
+There's a deeper reason the acceptance criterion has to be a *measurement*, and
+why any aesthetic judgement I let a model make stays strictly advisory — never
+the thing that gates a merge. A generator asked to grade its own output
+rationalizes it; an agent that both builds and judges is running the same
+model's taste twice and calling the echo a verdict. An improvement loop can only
+climb what an *external, objective* evaluator measures — accessibility
+violations, render correctness, per-step assertions, the floors that don't have
+opinions. A model judging "is this good" is subjective by construction: the
+score moves with which model and which prompt you asked, so it can inform the
+build but it cannot be the criterion the build is optimizing against. Keep the
+objective gate load-bearing and the taste judge advisory, or you've rebuilt
+"looks fine" with more infrastructure.
+
 ---
 
 ## Conformance is not equivalence
@@ -185,6 +198,28 @@ irreducibly human — whether a screen reads well under time pressure, whether t
 brief was even correct — and the loop must escalate rather than fake a verdict. A
 system that always returns PASS isn't verifying anything; it's flattering you.
 
+Taking this from a diagram to a live run — build a real surface from nothing,
+serve it, let the deterministic gate navigate it — taught me three things a
+whiteboard never would, and none of them was the part I'd worried about. First,
+**feedback specificity is load-bearing.** Handing the builder a list of failed
+obligation *ids* isn't enough; it needs the *causal diagnosis* — "the spec
+asserts a route the app can't resolve, and the one file that would make it
+resolvable is the router, which your last change never touched." A fix-list
+without a cause is just the loop chasing its own tail with better labelling.
+Second, **a greenfield baseline breaks the 'only improve' rule.** The invariant
+that a surface may never regress is exactly right for an existing screen and
+exactly wrong for an empty one: an absent surface *trivially passes* the
+objective floors, because nothing renders so nothing violates, so the first real
+UI can only look like a regression and get reverted. The fix is to treat an
+absent-surface pass as "not measured," not "satisfied." Third — the
+control-theory one — **strict revert-on-any-regression is pure exploitation, and
+it traps the build in a local minimum.** An honest intermediate round may dip one
+floor while opening the path to the whole surface; the loop needs a *bounded
+exploration budget* (tolerate a transient single-floor dip for a few rounds, but
+only while the set of open obligations is still shrinking) with the hard final
+gate unchanged. I had reasoned about none of these until the run reasoned them at
+me.
+
 ---
 
 ## What I'm learning in the lab
@@ -211,6 +246,19 @@ A few honest things, first-person, from building this rather than theorising:
 - **I conflated conformance and equivalence, and it cost me.** One judge for both
   was mediocre at greenfield and unsafe at replacement. Splitting them — different
   ground truth, different check, never merged — made each one actually work.
+- **Two governed surfaces are an incentive to skip the discipline.** When I let
+  the application split into two apps, each grew its own catalog and its own
+  coverage ledger — and the quiet consequence was that the honest, expensive path
+  (author the spec, run the loop, earn the coverage) had a cheaper escape on the
+  other surface, so it got skipped, and the count of *actually verified* screens
+  sat at zero. Folding back to one surface with one canon wasn't tidiness; it
+  removed the place the discipline was leaking out of. Determinism needs a single
+  authored canon the way a migration needs a single source of truth.
+- **"Verified" has to mean "the loop verified it," never "I looked and it seemed
+  fine."** The moment a coverage ledger accepts a hand-asserted pass, the number
+  stops meaning anything — taste wearing a percentage. A screen is verified when a
+  run says so; generated screens still meet a human diff review before they merge.
+  The loop earns the *coverage*, not the right to skip the reviewer.
 
 I'm building a reference implementation as I go. It's in-progress and not something
 I'm pointing anyone at — the thinking is, correctly, ahead of the code.

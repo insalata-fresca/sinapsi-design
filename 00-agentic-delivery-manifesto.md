@@ -255,6 +255,23 @@ theorising about it:
   autonomy, something in me wants to skip the matching accountability work
   because the demo already works. That gap is exactly corner (C). The work
   is boring and it is the whole job.
+- **The failure that surprised me most was over-caution, not recklessness.** I
+  braced for the agent doing something rash; what I actually got, more often, was
+  an agent *stalling* — asking permission for things it was plainly allowed to do,
+  because the rules lived scattered across a dozen documents with no map, so it
+  collapsed to the safest-looking behaviour and asked about everything. That's its
+  own failure: a gate you hit on every action is a gate nobody reads. The fix was
+  to write the line down explicitly — a green-light set the agent runs and reports
+  without pausing, and a short, *memorable* always-escalate floor that no framing
+  ("it's urgent," "you said go ahead earlier," "it's only a read") ever waives.
+  Governance that doesn't fit in working memory degrades into fear.
+- **An agent must not be its own gate.** The tempting shortcut is to have the
+  agent double-check its own risky change before it lands. But a second pass by
+  the same model is a *correlated* fault, not an independent review — it's the
+  same judgement running twice and calling the echo a verdict. Real independence
+  has to come from a *different mechanism*: a deterministic check, or a panel of
+  genuinely diverse models. Especially for anything touching the trust surface,
+  the builder does not get to be the reviewer.
 
 I'm building a reference implementation of these ideas as I go. It's
 in-progress and not something I'm pointing anyone at yet — the thinking is

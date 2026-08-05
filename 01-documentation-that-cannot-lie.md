@@ -264,6 +264,14 @@ A few honest things, from building this rather than admiring it:
   hard gate, the advisory version got *used* and the hard version would have
   been disabled. The drift log, not a failing build, is what made me fix
   things — because it informed me without insulting me.
+- **"Declared," "observed," and "actual" are three different truths, and
+  confusing them is its own drift.** The repo says what I *intend*; the event log
+  says what the system *observed*; the live system is what's *actually* true right
+  now. They're supposed to agree, and when they don't the live system wins — but
+  the discipline is to name *which* truth you're reading. Half my worst "the doc
+  is wrong" moments were really "I read the intended state as the actual one."
+  Divergence between the three isn't a bug to paper over; it's a signal to
+  classify.
 
 ---
 
