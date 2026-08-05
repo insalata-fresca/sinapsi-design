@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What It Takes to Let an Agent Ship — and Not Regret It · Sinapsi</title>
-<meta name="description" content="An overview from Sinapsi, a personal engineering lab: what has to be true before you can let an AI agent build and operate real software, and not regret it.">
+<title>What It Takes to Let an Agent Ship — and Not Regret It</title>
+<meta name="description" content="An overview from a personal engineering lab: what has to be true before you can let an AI agent build and operate real software, and not regret it.">
 <style>
   :root{
     --bg:#0B0E14; --surface:#141925; --surface2:#1B2230; --border:#27303F;
@@ -75,7 +75,7 @@
 </head>
 <body>
 <div class="bar">
-  <span class="brand"><span class="dot"></span>SINAPSI</span>
+  <span class="brand"><span class="dot"></span>NOTES FROM A LAB</span>
   <span>Agentic delivery · a personal engineering lab</span>
 </div>
 
@@ -83,7 +83,7 @@
 <header>
   <p class="kicker">Start here</p>
   <h1>What It Takes to Let an Agent Ship — <span class="accent">and Not Regret It</span></h1>
-  <p class="subtitle">An overview from Sinapsi, a personal engineering lab. Start here; the essays go deeper.</p>
+  <p class="subtitle">An overview from a personal engineering lab. Start here; the essays go deeper.</p>
 </header>
 
 <main>
@@ -234,7 +234,7 @@ the human's guard; it grinds it down.</p>
 
 <p>If trust is going to be rational, the reversible-surface-under-review has to be
 <em>built</em>, not assumed. That construction is what the rest of the essays are about — less
-a list of features than the load-bearing walls of one structure. Read together, they're nine
+a list of features than the load-bearing walls of one structure. Read together, they're
 answers to one question: <em>what makes the surface under the agent reversible, legible, and
 bounded enough that letting go is the rational choice?</em></p>
 
@@ -254,6 +254,12 @@ bounded enough that letting go is the rational choice?</em></p>
   <a href="11-identity-and-secrets.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">11</span>Identity and Secrets</div>
     <div class="d">A fleet that needs a human to paste a secret neither scales nor audits. Scoped identity per actor, runtime secret delivery, authorization decided by relationship.</div></a>
+  <a href="12-the-decision-trail.md"><span class="go">go deeper →</span>
+    <div class="t"><span class="num">12</span>The Decision Trail</div>
+    <div class="d">When an agent acts on its own, the observability that matters isn't CPU and latency — it's why each action was allowed. Every decision a typed, correlated, queryable event; shadow before enforce; alarm on the silence.</div></a>
+  <a href="13-continuous-trust.md"><span class="go">go deeper →</span>
+    <div class="t"><span class="num">13</span>Continuous Trust</div>
+    <div class="d">Seeing every decision isn't governing it. Per-class trust that's earned, decays, and is revocable in one move; an independent audit line; retrospective sampling; a red-teamed gate; an SLO on the human floor.</div></a>
   <a href="04-proving-equivalence.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">04</span>Proving You Didn't Break It</div>
     <div class="d">"Looks the same" isn't proof. Run old and new side by side on real input and gate the cutover on accumulated evidence of behavioural equivalence, never a date.</div></a>
@@ -313,7 +319,9 @@ calendar.</p>
   These essays are deliberately de-positioned: a personal engineering lab and a way of
   thinking, not a product or anyone's roadmap. They contain no employer or client material and
   no operational specifics of any real system; every illustrative example is invented. There's
-  a reference implementation behind much of this — in-progress, and not public.
+  a reference implementation behind much of this — the MCP servers and shared libraries — that
+  reasons about these ideas in code you can compile and run; it's in-progress and curated, not a
+  mirror of a live system.
 </footer>
 </div>
 </body>
