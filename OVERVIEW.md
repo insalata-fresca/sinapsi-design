@@ -1,22 +1,26 @@
-# What It Takes to Let an Agent Ship — and Not Regret It
+# What It Takes to Let an Agent Ship, and Not Regret It
 
-*An overview from a personal engineering lab. Start here; the essays go deeper.*
+*An overview from a personal engineering lab: the whole argument in one read.
+The essays go deeper.*
 
-This is the start-here page for a collection of essays from a personal
-engineering lab. They circle one question, worked out by hand rather than
-asserted: **what has to be true before you can let an AI agent build and
-operate real software, and not regret it?** It's a lab — not a product, a
-company, or anyone's roadmap. The essays are where I've landed so far; this
-page is the whole argument in one read, and a map into each of them.
+If you arrived from the diagram-led site at
+[sinapsi.insalata-fresca.ch](https://sinapsi.insalata-fresca.ch), this is the
+summary of the thinking behind it. The essays in this repository are the last
+stop: the site shows how the parts connect, and each essay argues one part in
+full.
+
+They circle one question, worked out by hand rather than asserted: **what has
+to be true before you can let an AI agent build and operate real software, and
+not regret it?** It is a lab, not a product, a company or a roadmap. The essays
+are where I have landed so far.
 
 The one-sentence thesis, learned the expensive way: **the model was never the
-hard part.** Agents are already good at writing the diff, and they're getting
+hard part.** Agents are already good at writing the diff, and they are getting
 better on a curve I don't control and don't need to. What separates a system
 you can trust with production from a clever demo is everything the demo doesn't
-film — the substrate underneath the agent that makes trusting it *rational*
+film: the substrate underneath the agent that makes trusting it *rational*
 rather than hopeful. Agentic delivery is a governance and systems problem
-wearing an AI costume. Almost all of the engineering is in the costume's
-lining.
+wearing an AI costume.
 
 ---
 
@@ -25,11 +29,11 @@ lining.
 I model an agentic system on two axes, not one.
 
 **Autonomy** is how much the agent decides and does without a human in the
-loop — from suggesting a diff, to merging, to deploying and healing on its own.
+loop, from suggesting a diff, to merging, to deploying and healing on its own.
 **Reach and accountability** is how far its actions extend into systems that
-matter, bound inseparably to how completely each action is attributable,
-reviewable, and reversible. I tie reach and accountability into a single axis
-on purpose: *reach you can't account for isn't capability, it's exposure.*
+matter, bound to how completely each action is attributable, reviewable and
+reversible. I tie them into a single axis on purpose: *reach you can't account
+for isn't capability, it's exposure.*
 
 ```
  autonomy
@@ -37,141 +41,150 @@ on purpose: *reach you can't account for isn't capability, it's exposure.*
    |   (C) lose control          (D) the viable
    |   high autonomy,                 frontier
    |   thin accountability       autonomy and
-   |   — fast, breaks the        accountability
+   |   fast, breaks the          accountability
    |   things you can't see      climb together
    |
    |   (A) safe but inert        (B) over-governed
-   |   glorified autocomplete    six approval gates,
-   |                             nobody uses it — stalls
+   |   glorified autocomplete    heavy review, little
+   |                             autonomy: stalls
    +-------------------------------------------> reach & accountability
 ```
 
 Three of the four corners are failure modes. The popular, dangerous one is
-**(C)**: high autonomy on thin accountability — an agent with production
-credentials and no reversible surface beneath it. The only durable place is
-**(D)**, on the diagonal, moving both axes up together — and because the
-relationship is *non-linear* (a small increase in autonomy demands
-disproportionately more accountability, since the blast radius compounds faster
-than the autonomy that caused it), staying on the diagonal means building
-accountability *ahead* of autonomy, not after. The full argument is the
-keystone essay, **[the manifesto](00-agentic-delivery-manifesto.md)**.
-
----
+**(C)**: an agent with production credentials and no reversible surface
+beneath it. The only durable place is **(D)**, on the diagonal. Because the
+blast radius compounds faster than the autonomy that caused it, staying there
+means building accountability *ahead* of autonomy, not after. The keystone
+essay is **[the manifesto](00-agentic-delivery-manifesto.md)**.
 
 ## The path: stages, and the one inflection that matters
 
-Climbing the diagonal happens in **stages** — discrete steps, each with its own
-dominant risk and its own thing-that-must-be-true before you earn the next: the
-agent reads and drafts, then opens a pull request, then merges to the main
-line, then **deploys**, then operates a fleet. Everything up to the deploy is
-reversible — git gives you undo for free. The deploy is the inflection:
-**irreversibility enters the system.** Before it, the worst case is "revert and
-apologise." After it, a bad action may have already charged a customer, dropped
-a table, or paged a region.
-
-That single transition is why I don't believe in one governance model for the
-whole journey. The thing that keeps you safe before the first deploy is the
-wrong thing after it — and the substrate has to change to match.
-
----
+Climbing the diagonal happens in **stages**: the agent reads and drafts, then
+opens a pull request, then merges to the main line, then **deploys**, then
+operates a fleet. Everything up to the deploy is reversible, because git gives
+you undo for free. The deploy is the inflection: **irreversibility enters the
+system.** Before it, the worst case is "revert and apologise." After it, a bad
+action may already have charged a customer or dropped a table. So there is no
+single governance model for the whole journey. What keeps you safe before the
+first deploy is the wrong thing after it.
 
 ## The principle I'd keep if I threw the rest away
 
-When people first try to make an agent safe, they reach for **per-command
-gating** — intercept every action, ask a human "allow this `rm`? this `write`?
-this call?" It feels rigorous. It is the opposite of safety, and the clearest
-sign of thinking about the problem one layer too low.
+The first reflex is **per-command gating**: intercept every action and ask a
+person "allow this?" It feels rigorous, and it thinks about the problem one
+layer too low.
 
 **Control is not the sum of permission prompts. Control is reversibility plus
-review plus scope.** Can the effect be undone, and how cheaply? Is the *unit of
-change* legible before it bites — because **accountability lives at the diff,
-not at the keystroke**? Is the action inside the bounds the agent was granted?
-Frame it this way and the strategy inverts: **gate the irreversible and the
-out-of-scope; let the reversible and in-scope flow.** A thousand edits inside a
-branch need no prompts — the branch is a reversible surface under review. The
-one `DROP TABLE` against production needs a wall.
+review plus scope.** Can the effect be undone, and how cheaply? Is the unit of
+change legible before it bites, because **accountability lives at the diff, not
+at the keystroke**? Is the action inside the bounds the agent was granted? So:
+**gate the irreversible and the out-of-scope; let the reversible and in-scope
+flow.** A thousand edits inside a branch need no prompts. The one `DROP TABLE`
+against production needs a wall.
 
-Per-command gating gets this backwards, and the cost has a name: **alert
-fatigue.** Gating benign, high-frequency actions doesn't spend the agent's
-freedom — it spends *the human's attention*, the scarcest, least renewable
-resource in the system. A person who approves four hundred harmless writes
-approves the four-hundred-and-first without reading it, and that one was the
-`DROP TABLE`. Gating benign actions doesn't raise the human's guard; it grinds
-it down.
+Per-command gating spends the human's attention, the scarcest resource in the
+system. A person who approves four hundred harmless writes approves the
+four-hundred-and-first without reading it, and that one was the `DROP TABLE`.
 
 > Grant capability only on a reversible surface, under review. Gate only what
 > is irreversible or out of scope. Spend human attention like it's the thing
-> you're protecting — because it is.
+> you're protecting, because it is.
+
+In practice I grade this by blast radius. **Green** actions are reversible in
+place: they proceed and are audited. **Yellow** actions are stateful or wide:
+they ask a person. **Red** actions are never autonomous, in any mode. Nothing
+gates by class of tool, only by what the call can undo. The corridor below is
+where that grading is applied.
 
 ---
 
-## What building that substrate actually requires
+## The map: four blocks
 
-If trust is going to be rational, the reversible-surface-under-review has to be
-*built*, not assumed. That construction is what the rest of the essays are
-about — and they're less a list of features than the load-bearing walls of one
-structure.
+The substrate is not a list of features. I find it easiest to hold as four
+blocks, and the essay that frames them is
+**[Four Blocks](14-four-blocks.md)**.
 
-**The agent has to act on what's true, not what it remembers.** In-context
-memory is a cache with no invalidation; hand-written docs drift and become
-confidently wrong. So I ground every session in a live, queryable source of
-truth and inject the right context *before* the agent reasons —
-**[Grounding the Agent](02-grounding-the-agent.md)** — and I stop writing
-documentation as prose, deriving it instead from an audited record of what
-actually happened, so a reader knows, sentence by sentence, which words are
-computed and which are merely claimed —
+**The Factory** is the dev factory: agent sessions that know the rules and do
+the work, in roles (orchestrator, designer, builder, reviewer, operator).
+People build *through* it: a person sets a goal and approves the plan, and the
+work runs as bounded missions with a complete context bundle. The session that
+builds a change never merges it. See
+**[Missions, Not Chats](09-missions-not-chats.md)**, plus
+**[The Council](07-the-council.md)** for judgement that needs more than one
+model, **[Journey-First Design](05-journey-first-design.md)** and
+**[Deterministic UI](06-deterministic-ui.md)** for what the Factory renders,
+and **[Proving You Didn't Break It](04-proving-equivalence.md)** for
+migrations.
+
+**The platform of services** is the enterprise at scale: identity, secrets,
+certificates, a git forge, deploys, audit, monitoring, an event bus. Two sites
+run the same playbooks, with a repair path for the day the platform itself is
+down. Reproducibility is the precondition for letting an agent anywhere near
+it: **[One Stack, Reproduced](08-the-self-coded-stack.md)** and
+**[Identity and Secrets](11-identity-and-secrets.md)**.
+
+**Applications** are built on platform services, never around them. People
+consume them through a screen, or through an AI assistant that calls the
+application's tools, and the answer is the same either way. See
+**[Thin Applications](15-thin-applications.md)**.
+
+**Governance as code** is the map of what exists, the rules, and the sanctioned
+procedures, as typed records in git. It rules the platform, the applications
+and the Factory. Every rule states how it is enforced, which is the subject of
+**[Honest Labels](18-honest-labels.md)**, and the documents that describe the
+system are derived from what it did, not written from memory:
 **[Documentation That Cannot Lie](01-documentation-that-cannot-lie.md)**.
 
-**The agent must never hold raw power.** Handing it credentials is the original
-sin; instead every action — especially every reach into an *external* system —
-routes through an identity-scoped, policy-enforcing, audited plane that grants
-the least power that still reaches the goal, so an agent can be trusted with
-real access precisely because it structurally cannot exceed it —
-**[The Trust Plane](03-the-trust-plane.md)**. Its tools are infrastructure in
-their own right, where every write emits an event, a single gateway checks
-every tool call for every client, and sessions survive behind a resilient front
-door — **[The Tool Plane](10-the-tool-plane.md)** — and a fleet that needs a
-human to paste a secret neither scales nor audits, so identity is scoped per
-actor, secrets are delivered at runtime, and authorization is decided by
-*relationship* rather than static config —
-**[Identity and Secrets](11-identity-and-secrets.md)**. And because an agent
-that acts on its own is only as trustworthy as your ability to see *why* each
-action was allowed, every decision the machinery makes — allow, deny, ask —
-becomes a typed, correlated, queryable event, so "why was this permitted?" has
-an answer with a rule attached instead of a shrug —
-**[The Decision Trail](12-the-decision-trail.md)**. And seeing those decisions is
-not the same as governing them: the authority to act on its own is a per-class
-trust that has to be *earned by proven reliability, audited by something with no
-stake in the verdict, and revocable in a single move* — with the auto-path
-sampled for human eyes, the gate red-teamed on purpose, and the human floor held
-to a clock — **[Continuous Trust](13-continuous-trust.md)**.
+## Inside the platform
 
-**"Looks the same" is not proof.** For the migrations and refactors that
-actually scare me, I run old and new side by side on real input and gate the
-cutover on accumulated evidence of behavioural equivalence, never on a date —
-**[Proving You Didn't Break It](04-proving-equivalence.md)** — and for anything
-the agent renders, I make every surface trace to an authored spec and a shared
-canon, then reconcile against it, because freestyle agent UI drifts —
-**[Deterministic UI](06-deterministic-ui.md)**. The half of interface work that
-decides usability happens before any pixel, in modelling the human's journey —
-**[Journey-First Design](05-journey-first-design.md)**.
+**The agent corridor.** One gateway for every agent call, asking three
+questions: may this identity call this tool; what does this call do (read,
+write or secret, typed where the tool lives); must a person be asked. Autonomy
+is graduated there by the green, yellow and red classes above. A new
+enforcement layer runs in *shadow* first, on a clock, before it blocks. Two
+early essays call it the plane: **[The Trust Plane](03-the-trust-plane.md)**
+(why the agent never holds raw power) and
+**[The Tool Plane](10-the-tool-plane.md)** (tools as infrastructure). The names
+stay as titles; the thing itself is the corridor. Seeing every decision is a
+separate job, covered in **[The Decision Trail](12-the-decision-trail.md)**,
+and governing a judge you don't watch is
+**[Continuous Trust](13-continuous-trust.md)**.
 
-**Work has structure, judgement has redundancy, and the platform is
-reproducible.** Ad-hoc chat doesn't stay safe; I structure work as governed
-missions with a complete context bundle, verified on return, where the
-orchestrator *governs* but never absorbs the work —
-**[Missions, Not Chats](09-missions-not-chats.md)**. A single model is a single
-point of failure for judgement, so the calls that warrant the cost get several
-independent models, synthesised by weighing rather than majority vote —
-**[The Council](07-the-council.md)**. And none of it holds if every service is
-a snowflake: reproducibility — one canonical stack, shared conventions as
-versioned packages, image-first deploys driven by a release event — is the
-precondition for ever letting an agent ship at all —
-**[One Stack, Reproduced](08-the-self-coded-stack.md)**.
+**The Data Spine** is a **design study** that does not run in my lab. It is a
+streaming, event-driven core with data contracts: each data domain turns its
+raw data into a clean form once and owns it, a Streamhouse inside the spine
+keeps business state current by key and serves live views, and an analytical
+plane stays in sync because streams land in it as tables. It is served four
+ways: event streams for applications that must react, SQL and REST for live
+views, tools through the corridor for agents, and queries at scale for
+analytics. The motto is *publish once, keep it current, serve it.* The prices
+are stated in the essay: exactly-once costs latency, and at-least-once needs
+idempotent upserts. Hot paths may keep a local cache, shared views need
+versioned contracts, and history lands in minutes, not seconds. It is argued,
+not proven: **[The Data Spine](16-the-data-spine.md)**.
 
-Read together, these aren't a pile of clever mechanisms. They're answers to the
-same question: *what makes the surface under the agent reversible, legible, and
-bounded enough that letting go is the rational choice?*
+**The knowledge service** is one service with many domains: governance,
+learned (lessons, caveats, past decisions), reference (documents and books),
+personal (private data, scoped by identity) and meaning (what each piece of
+data means). Governance is the one *binding* domain: it is knowledge that has
+been ratified. The others inform. A domain changes by capture (informing) or by
+ratification (a reviewed change a person approves). Sessions are grounded from
+the service rather than from their own memory, and again after their context is
+compacted. That is **[Grounding the Agent](02-grounding-the-agent.md)** and
+**[The Knowledge Service](17-the-knowledge-service.md)**. The meaning domain is
+the part I have not yet proven.
+
+## One application on the platform: the control room
+
+**The control room** is one cockpit for a person, phone first. *Now* is a
+decision inbox: what an agent cannot decide alone lands as a card with the
+evidence, answered once and applied once. *Work* shows missions with an owner,
+a status and the change that did them. *Map* shows how the parts connect and
+follows a merge within about a minute. Agents ask through the same door, and a
+same-answer check compares what the cockpit shows with what an agent receives.
+It is an application like any other, built on the platform, and it is the
+subject of **[The Control Room](19-the-control-room.md)**. What running all of
+it taught me is in **[Field Lessons](20-field-lessons.md)**.
 
 ---
 
@@ -181,51 +194,45 @@ Holding all of it on the diagonal takes a discipline I state as three rules.
 
 **Governance is always on, but tailored to the stage.** Early steps should be
 human-gated, because volume is low and human judgement is the cheapest reliable
-check. Later ones *cannot* be — an agent operating a fleet generates more
+check. Later ones *cannot* be: an agent operating a fleet generates more
 decisions per minute than any human can meaningfully approve, and a
 rubber-stamping human is worse than none. So governance migrates from human
-judgement to system-enforced invariants; the gate doesn't disappear, it changes
-substrate.
+judgement to system-enforced invariants. The gate doesn't disappear, it
+changes substrate.
 
 **Progression is earned by evidence, not scheduled by date.** "The agent gets
 merge rights in Q3" is a wish wearing a calendar. An agent advances when the
-track record — in-scope diffs, a measured false-action rate, clean reversions —
-says it has earned it. *Let the evidence set the pace, not the calendar.*
-Maturity is a measurement, not a milestone.
+track record (in-scope diffs, a measured false-action rate, clean reversions)
+says it has earned it. Maturity is a measurement, not a milestone.
 
-**Capability has to justify its own governance.** Autonomy is not an end. Every
-grant of reach must be justified by the value it unlocks against the exposure
-it creates; capability that doesn't pay for the controls it requires shouldn't
-be granted. This rule keeps the other two honest.
+**Capability has to justify its own governance.** Every grant of reach must be
+justified by the value it unlocks against the exposure it creates. This rule
+keeps the other two honest.
 
 ---
 
 ## Where this goes
 
-I think the industry is going to spend the next few years discovering, the
-expensive way, that agentic delivery is a governance problem the whole time it
-looked like a modelling one. The models will keep getting better at the diff;
-that changes less than people expect. What separates a system you can trust
-from a demo is the part nobody films — the reversible surfaces, the legible
-units of change, the bounded scopes, the source of truth the agent stands on,
-the planes its power flows through, the governance that migrates from human to
+I think agentic delivery will keep turning out to be a governance problem the
+whole time it looked like a modelling one. The models will keep getting better
+at the diff, and that changes less than people expect. What separates a system
+you can trust from a demo is the substrate: reversible surfaces,
+legible units of change, bounded scopes, a source of truth the agent stands on,
+a corridor its power flows through, and governance that migrates from human to
 system as the stakes rise.
 
-The endgame I'm working toward isn't "the agent does everything." It's a system
-where autonomy and accountability have climbed the diagonal together to the
-point that a human sets intent and bounds, then spends their attention only on
-the handful of decisions that are genuinely irreversible or genuinely out of
-scope — and trusts the rest, because the rest runs on a surface built to make
-that trust rational. I don't know how far up the diagonal it goes. I'm fairly
-sure the only way to find out is to build it and watch — and to not put it on a
-calendar.
+The endgame I am working toward is not "the agent does everything." It is a
+system where a human sets intent and bounds, then spends attention only on the
+few decisions that are genuinely irreversible or out of scope, and trusts the
+rest because the rest runs on a surface built to make that trust rational. I
+don't know how far that goes. The only way to find out is to build it and
+watch, and to keep honest labels on what runs and what is still a design.
 
 ---
 
 *These essays are deliberately de-positioned: a personal engineering lab and a
 way of thinking, not a product or anyone's roadmap. They contain no employer or
-client material and no operational specifics of any real system; every
-illustrative example is invented. There's a reference implementation behind much
-of this — the MCP servers and shared libraries — that reasons about these ideas
-in code you can compile and run; it's in-progress and curated, not a mirror of a
-live system.*
+client material. Examples are invented or generalised from my own lab, and none
+identifies a real system. There is a reference implementation behind much of
+this, at [sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp); it is
+in progress and curated, not a mirror of a live system.*

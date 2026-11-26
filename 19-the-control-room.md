@@ -1,0 +1,257 @@
+# The Control Room: One Cockpit, One Door, One Source
+
+*An essay from a personal engineering lab: the thinking, not the tooling.*
+
+I run a small lab. It is not a product, not a company and not anyone's
+roadmap. It is where I check my own beliefs against what actually happens.
+This one came from a plain annoyance. I had agents
+doing real work, and I could not tell, from wherever I happened to be, what
+they were doing or what they were waiting for.
+
+The claim of this essay is short. A fleet of agents is only useful if one
+person can see what it is doing and answer yes or no from wherever they are.
+Chat threads do not give you that. The answer that held up in my lab is one
+cockpit for the person, one door for the agents, and one source of truth
+behind both.
+
+---
+
+## The patchwork I was living in
+
+Before there was a control room, I had screens. A terminal for one thing, a
+dashboard for another, a forge page for the changes, a chat window for each
+session that was still running. Each of them was accurate about its own
+corner. None of them agreed with the others about the whole.
+
+The failure showed up in two ways.
+
+The first was that decisions got lost. An agent would stop and ask me
+something in a chat. I would be away from the desk, see it hours later, answer
+in the thread, and then have no record that the question had been asked or what
+I had said, other than the thread itself. A week later nobody, including me,
+could say whether the answer had been applied. A decision that lives in a
+scroll of messages is not a decision. It is a memory that happens to be
+written down.
+
+The second was that I was asked again and again for small things. Restart a
+stateless job. Clear a cache. Re-run something that had failed for a boring
+reason. Each one was cheap for me to answer and none of them needed me. They
+needed a rule that said "this class of action may proceed and will be
+logged", which is the graduated autonomy I describe in [Four
+Blocks](14-four-blocks.md). Until the rule existed, every small action
+reached me, and the one request that really needed my judgement arrived
+looking just like the others. Being asked too often is not a safe default. It
+trains you to approve without reading.
+
+Underneath both was a third problem: each tool described the system a little
+differently. The dashboard's idea of what existed did not match the forge's,
+and neither matched what an agent believed after reading its own notes. When
+three views disagree, you spend your attention reconciling them instead of
+deciding.
+
+---
+
+## Three parts
+
+The control room is an application on top of the platform, phone first. It has
+three parts, and I will describe what each one is for before saying how it
+works.
+
+### Now
+
+"Now" is a decision inbox. Anything an agent cannot decide alone lands there
+as a card. The card carries its scope (what this touches), its evidence (what
+the agent saw and what an independent reviewer said, if one looked), and two
+answers: approve, or not yet. Nothing else is on the card, because nothing
+else is needed to answer.
+
+Two properties matter more than the layout. The answer is recorded once, as a
+typed decision with the person who gave it, and it is applied once, by the
+agent that asked, against the exact thing the card described. If the agent
+tries to apply it twice, or to apply it to something the card did not name,
+the second attempt is meant to be refused. I count that as reviewed, not
+mechanised, until I can name the check that refuses it. This is the same idea as the
+[decision trail](12-the-decision-trail.md), seen from the human end: the
+trail records why the system let something happen, and the inbox is where one
+of the reasons is produced.
+
+Green actions appear in Now too, but as a line of history, not as a question.
+The agent proceeded, it was logged, here is what it did. I want to see that
+the small things are happening. I do not want to be asked about them.
+
+### Work
+
+"Work" shows missions. Each one has an owner (the role doing it), a status
+(running, in review, done) and the change that did it. That last field is the
+important one. A mission that says "done" with no change attached is a claim.
+A mission that says "done" and links to the reviewed change is a fact I can
+open.
+
+This is the [mission](09-missions-not-chats.md) idea given a screen. The
+mission was already a bounded unit with a front door and a back door. Work
+makes the back door visible: what came out, who checked it, and whether it
+landed. I stopped needing to ask a session for a status update, because the answer
+is a list I can read on a phone in a queue.
+
+### Map
+
+"Map" is a read-only service that knows how the parts connect: which service
+depends on which, what a change would touch, what exists at all. It follows a
+merge by itself within about a minute. Nobody updates it by hand, and nobody
+is asked to remember to. A change lands in git, the map notices, and the
+picture moves.
+
+The reason it is read-only is deliberate. A map that can be edited from the
+cockpit is a second source of truth that will drift from the first. The
+connections are derived from the governed records in git, so the only way to
+change the map is to change what it describes. This is the same bargain as in
+[Documentation That Cannot Lie](01-documentation-that-cannot-lie.md): a
+picture that is generated from the thing cannot disagree with the thing for
+long.
+
+---
+
+## Served once, consumed twice
+
+The three parts are one half of the design. The other half is who reads them.
+
+The cockpit is not the only consumer. Agents need the same facts: what is
+waiting, what is running, how the parts connect. In an earlier arrangement
+they got those facts from their own notes or from a different endpoint than
+the one behind my screen, and that is where the disagreement started.
+
+So there is one set of services, and two kinds of consumer going through one
+door. The cockpit reads decisions, missions and the map through the agent
+corridor, with identity, a policy check and an audit record on every call. An
+agent reads the same services through the same corridor, as typed tool calls.
+A person gets a screen. An agent gets a tool result. The facts behind both are
+the same records.
+
+The shape is the one I argue for in [Thin Applications](15-thin-applications.md):
+the control room holds almost no state of its own. It renders what the
+services serve and keeps only its own presentation logic. That is also why a
+second consumer is cheap. An agent calling a tool is not a new integration. It
+is a different reader of something that already exists.
+
+Having two consumers on one source invites a check, and I wrote one. The
+same-answer check takes a question, asks it the way the cockpit does and the
+way an agent does, and compares what comes back. It reports whether the two
+match. When they do not, the screen and the agent are no longer describing
+one system, and I would rather learn that from a report than from acting on
+the wrong one.
+
+I want this to be continuous assurance, not a one-time test, for the reasons in
+[Continuous Trust](13-continuous-trust.md). A comparison that ran once at
+launch tells me nothing about next month.
+
+---
+
+## How it got built, as lessons
+
+I did not design this well on the first attempt. The way it got built taught
+me more than the design did.
+
+**My first version showed the data but was not browsable, and I rejected it.**
+Everything it needed was on the screen and I could not get anywhere. I had
+asked for the data and received the data. What I needed was to move from a
+card to its evidence, from a mission to its change, from a service to what
+depends on it. A screen that displays facts without letting me follow them is
+a report, and I already had reports.
+
+**The design was drawn as one page with the screens in it, and accepted with
+conditions before anything major was built.** Not a description of the
+screens, the screens themselves, on one sheet, with the single door and the
+single source underneath. Looking at it whole, I could say yes, and I could
+say yes if, and write the conditions down. That cost an afternoon. Rebuilding
+the wrong thing would have cost much more. This is the habit from
+[Journey-First Design](05-journey-first-design.md): model the person and the
+journey first, then derive the screens, then criticise them.
+
+**A screen counts as done only after a real rendering has been looked at on a
+phone.** Not a build that succeeded, not a stylesheet that was emitted. A
+real rendering, on the size of screen I will actually use, looked at by a
+reviewer. A green build proves a job exited zero. It says nothing about
+whether the card's two answers fit under my thumb.
+
+**The session that builds a change does not merge it.** It is the same
+separation of duties as everywhere else in the lab. The builder finishes and
+hands over, an independent review looks, and a different role merges. The
+control room is no exception, and it is the place where I most want to skip
+the rule because it is small and mine. That is exactly when it matters.
+
+**Ask a person only when a step cannot proceed without them, once, bundled.**
+This is the rule for the agents that build the thing, and it is the rule the
+thing enforces on its own users. If a build needs three answers from me, it
+asks all three together, at the point it truly cannot continue, and not as a
+trickle of questions across the day. The inbox is built around the same
+discipline: one card, one decision, no re-asking.
+
+**Examples in a design must reflect the real state when it is drawn.** The
+one-page design had illustrative cards in it. Some of them described a state
+that was already out of date by the time I read them, and I nearly approved a
+layout around a situation that no longer existed. Now the examples in a design
+are checked against the real state on the day they are drawn, or marked
+plainly as invented.
+
+---
+
+## What is deliberately out
+
+Three things are missing on purpose.
+
+I do not operate chat sessions inside the cockpit. The pull is real: the
+screen is right there, why not type into a session from it. But that
+rebuilds the thread-shaped problem inside the new tool. Missions are bounded
+and return results. A live chat in the cockpit would bring back the open-ended
+conversation that the mission model exists to avoid.
+
+There is no workflow engine. The cockpit does not define processes, route
+tasks or hold a state machine of its own. Work is done by missions and
+governed by the rules in git. A workflow engine in the control room would be a
+second place where the rules live.
+
+There are no generic edit screens. No form that lets me change any record
+from the phone. Inspect first: the cockpit is for seeing and for answering.
+Deciding happens in the inbox, as a card with evidence, and everything that
+changes the system goes through the governed path that the decision unlocks.
+A generic edit screen is a way around that path, and a convenient one is the
+most dangerous kind.
+
+---
+
+## What I'm learning in the lab
+
+There is one operator. The control room is built for one person on a phone. I
+have not tested what it looks like with several people answering the same
+inbox, where questions of who owns a card, and what happens when two answers
+collide, would become real.
+
+The same-answer check covers what it has been wired to. It compares the
+questions I have connected it to. A question nobody connected is a question
+where the screen and an agent could disagree without anyone being told. The
+check proves agreement on the covered set, not agreement everywhere.
+
+Sign-in and exposure were hardened after first use, not before. I started with
+a cockpit that worked and then tightened who could reach it and how. I would
+do that in the other order now, but I did not, and I say so because the
+sequence is part of the evidence. A tool that I found useful early was a tool
+I was tempted to leave loose.
+
+The Map is only as good as the records it derives from. If something runs and
+nobody registered it, the Map will not show it. That is the same lesson as
+the census: a register proves shape, not completeness.
+
+---
+
+## Where this goes
+
+The next step is widening the same-answer check so that it covers more of the
+questions the cockpit and the agents both ask, and running it continuously
+instead of on demand. After that, I want to see whether the inbox holds up when
+the decisions are not mine alone.
+
+The part I am surest of is the structure. One cockpit for the person, so that
+what the fleet is doing is visible and answerable from anywhere. One door for
+the agents, so that every call is identified, checked and recorded. One source
+behind both, so that the screen and the agent describe the same system. The
+rest is detail I expect to keep changing.

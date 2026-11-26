@@ -1,6 +1,6 @@
 # The Decision Trail: Observability for Systems That Act Without You
 
-*An essay from a personal engineering lab — the thinking, not the tooling.*
+*An essay from a personal engineering lab: the thinking, not the tooling.*
 
 I run a small lab. It is not a product, not a company, and not anyone's
 roadmap. It is where I work out, with my hands, the questions I'm tired of
@@ -33,16 +33,16 @@ decided, per action, what the agent was permitted to do. And that machinery is
 exactly what the three pillars don't capture. A log line records that a command
 ran. It does not record that *a policy was consulted, returned allow, and rested
 that allow on this relationship and this rule*. A trace shows the hop from
-gateway to host. It does not show that the gateway *asked a question* — is this
+gateway to host. It does not show that the gateway *asked a question* (is this
 identity permitted this tool, is this command a read or a write, does this
-action need a human — and got an answer.
+action need a human) and got an answer.
 
-So the load-bearing question for an autonomous system — *why was this allowed?*
-— falls straight through the usual instrumentation. Not because anyone
+So the load-bearing question for an autonomous system, *why was this allowed?*,
+falls straight through the usual instrumentation. Not because anyone
 neglected it, but because the decision was never modelled as a thing you
 observe. It happened, invisibly, in the space between the log lines. When an
 incident finally makes you ask the question, you're reconstructing the
-answer from shell history and hope — the same failure the [trust
+answer from shell history and hope: the same failure the [trust
 plane](03-the-trust-plane.md) essay starts from, wearing different clothes.
 
 ---
@@ -60,13 +60,18 @@ a typed event.
 And there are more of those places than "authorization" suggests. Across the
 substrate I keep coming back to the same shape:
 
-- *may this identity call this tool?* — the gateway's access decision
-- *is this command a read, a write, or a secret-read?* — the per-action
+- *may this identity call this tool?*: the access decision at the gateway
+  (the agent corridor, in my current name for it)
+- *is this command a read, a write, or a secret-read?*: the per-action
   effect decision
-- *does this action need the operator?* — the human-in-the-loop decision
-- *do the old and new implementations agree?* — the [equivalence](04-proving-equivalence.md)
+- *does this action need the operator?*: the human-in-the-loop decision, which
+  lands as a card in the decision inbox of
+  [the control room](19-the-control-room.md)
+- *do the old and new implementations agree?*: the
+  [equivalence](04-proving-equivalence.md)
   verdict
-- *does this screen conform to its authored spec?* — the [deterministic-UI](06-deterministic-ui.md)
+- *does this screen conform to its authored spec?*: the
+  [deterministic-UI](06-deterministic-ui.md)
   verdict
 
 Every one of those is a judgement the system makes, continuously, without me.
@@ -84,10 +89,13 @@ a common envelope:
  }
 ```
 
+The `enforced` field is the same honesty that [Honest Labels](18-honest-labels.md)
+asks of every rule: a verdict says whether it bound or only watched.
+
 The envelope is the whole trick. It is **one shape for every decision**, so a
 single consumer can read the entire judging surface of the system without
 knowing which layer produced any given verdict. Not five bespoke log formats in
-four services that you join by hand at three in the morning — one stream of
+four services that you join by hand at three in the morning: one stream of
 decisions, queryable, in a shape that doesn't change when I add a new kind of
 judge. The audit trail stops being an append-only pile you *read* and becomes a
 decision stream you *query*: *why was this allowed* has an answer with a rule
@@ -101,7 +109,7 @@ A single agent action rarely passes through a single decision. It passes
 through several, each answering a different question: the gateway asks whether
 the identity may call the tool; a layer inside asks whether the specific
 command is a read or a write; a floor asks whether the effect is one no session
-may take unattended. Three questions, three verdicts, one action — and to
+may take unattended. Three questions, three verdicts, one action, and to
 answer *why was this allowed* you have to see all three together.
 
 That only works if they share a thread. So the discipline is to **stamp a
@@ -117,7 +125,7 @@ I'll be honest about where this is still weak in my own lab, because it's the
 part I most want to pretend is finished. Getting every layer to *carry* the
 same id turns out to be the hard engineering. Some of the layers I inherited
 have no slot to thread an id through, so today they join on a content digest of
-the request — computed independently in each layer, matching *by coincidence of
+the request, computed independently in each layer, matching *by coincidence of
 input* rather than by a shared token. It mostly works and it is exactly the kind
 of "mostly" that betrays you on the one request where two actions hash the same.
 A real correlation id, minted once and propagated, is the seam I'm still
@@ -125,13 +133,13 @@ closing. The essay would be dishonest if it claimed otherwise.
 
 ---
 
-## Shadow before enforce — but put a clock on it
+## Shadow before enforce, but put a clock on it
 
 A new decision layer should never arrive already holding the power to stop
 things. It should arrive **observing only**: it computes its verdict and emits
 it onto the stream, but the action still runs. That way I get to measure the new
-judge against reality — how often would it have said no, and would it have been
-*right* — before it can turn a bug into an outage. Shadow-first is how you earn
+judge against reality (how often would it have said no, and would it have been
+*right*) before it can turn a bug into an outage. Shadow-first is how you earn
 the right to enforce.
 
 But shadow has a failure mode of its own, and it's seductive precisely because
@@ -141,17 +149,17 @@ to it" that quietly teaches everyone the decision doesn't matter. It's the
 comfortable corner where you can say the layer exists without ever standing
 behind it.
 
-So every shadow layer gets a **bake-window clock** — a date by which it must do
+So every shadow layer gets a **bake-window clock**: a date by which it must do
 one of two things: *enforce*, because the observed decisions show it's safe, or
 *narrow*, because they show it's wrong. Never "keep watching indefinitely." This
-is the keystone from the [manifesto](00-agentic-delivery-manifesto.md) —
-*maturity is a measurement, not a milestone* — made operational for the one
+is the keystone from the [manifesto](00-agentic-delivery-manifesto.md)
+(*maturity is a measurement, not a milestone*) made operational for the one
 place it's easiest to let slide. The evidence sets the pace; the clock just
 stops the evidence from being ignored forever. And the decision stream is what
 makes the measurement possible: you can only "enforce with data" if the shadow
-layer was emitting data the whole time. What that earned authority *becomes* —
-a per-class trust that has to keep being earned and can be revoked as fast as it
-was granted — is its own subject: [Continuous Trust](13-continuous-trust.md).
+layer was emitting data the whole time. What that earned authority *becomes* (a
+per-class trust that has to keep being earned and can be revoked as fast as it
+was granted) is its own subject: [Continuous Trust](13-continuous-trust.md).
 
 ---
 
@@ -163,36 +171,36 @@ one I'd carry to any system with more than one layer of guard.
 Defence in depth is a real and good instinct, and it has a treacherous cousin:
 putting the *same* check in several layers, on the theory that redundancy is
 safety. It isn't. Two layers answering the *same* question don't reinforce each
-other — they **drift**, and the cheaper, earlier layer answers the question
+other, they **drift**, and the cheaper, earlier layer answers the question
 *worse* because it has less context to answer it with.
 
 The lab finding that drove this home: I ran a coarse catastrophe-blocker in
-front of everything, in shadow, for a week — a simple pattern-matcher meant to
+front of everything, in shadow, for a week: a simple pattern-matcher meant to
 stop the handful of genuinely unrecoverable actions. In that week, *every single
 one of its alarms was a false positive.* Not most. All of them. It flagged
 innocent actions because its patterns matched a substring inside an unrelated
-name — at one point it "protected" me from cloning a perfectly ordinary
+name. At one point it "protected" me from cloning a perfectly ordinary
 repository because the repo's name contained a fragment of a dangerous path.
 Meanwhile a richer classifier one layer down, the one that actually understood
 the structure of a command, was answering the same question correctly the whole
 time.
 
-The wrong fix is to tune the blocker's patterns until the false positives stop
-— that's a lifetime of whack-a-mole maintaining a second, worse copy of a
+The wrong fix is to tune the blocker's patterns until the false positives stop.
+That's a lifetime of whack-a-mole maintaining a second, worse copy of a
 judgement you already make well elsewhere. The right fix is to stop having two
 judges of the same thing: **compile the shallow layer's fast-path from the deep
 layer's model**, so there is one authored source of truth for "what is this
 command," and every layer that needs the answer derives it from that one place
 instead of re-deriving it badly. One question, one answer, many consumers. A
-decision stream is what let me *see* the drift — the shallow judge and the deep
-judge disagreeing, in the same shape, side by side — which is the only reason I
+decision stream is what let me *see* the drift (the shallow judge and the deep
+judge disagreeing, in the same shape, side by side), which is the only reason I
 caught it before it enforced.
 
 ---
 
 ## Alarm on the silence, not just the spike
 
-Most monitoring watches for the wrong thing to *appear* — a spike of denials, a
+Most monitoring watches for the wrong thing to *appear*: a spike of denials, a
 burst of errors. Worth watching. But a decision stream lets you watch for
 something a pile of logs never could: the wrong thing *disappearing*.
 
@@ -200,7 +208,7 @@ When the count of authorization decisions drops toward **zero**, the naive read
 is "great, nothing's being blocked." The true read is far worse: **something
 stopped asking.** A layer that should be consulted on every action has fallen
 out of the path, or a runtime quietly reverted to trusting by default, and the
-absence of denials isn't safety — it's the guard having left its post. I once
+absence of denials isn't safety. It's the guard having left its post. I once
 had a perfectly good policy engine deployed *beside* the live path instead of
 *in* it, answering no questions at all, and it looked done because nothing was
 failing. The number that would have told me was the decision count, and it was
@@ -208,7 +216,7 @@ zero, and I wasn't watching it.
 
 So the sharpest alarm in the whole scheme is the one on silence: *alert when the
 decisions stop.* A judge that isn't being asked anything is not a judge that's
-been vindicated — it's an orphan, and the emptiness where its verdicts used to
+been vindicated. It's an orphan, and the emptiness where its verdicts used to
 be is the clearest signal you'll get that something is now trusting where it
 should be checking. Noise tells you a rule is firing. Silence tells you a rule
 has stopped mattering, and that's the one that ends in an incident.
@@ -229,7 +237,7 @@ on a slide:
   *reason*, not just its fact.
 - **The correlation id is the hard part, and joining on a digest is a
   time bomb.** Threading one real id through every layer is unglamorous plumbing
-  that nobody budgets for, so it's the first thing skipped — and the coincidence-
+  that nobody budgets for, so it's the first thing skipped, and the coincidence-
   based join you reach for instead works right up until two actions collide.
 - **Shadow-forever is its own outage, delayed.** A judge with no clock isn't
   cautious; it's abandoned. The date to enforce-or-narrow is what turns "we have
@@ -242,7 +250,7 @@ on a slide:
   signal tells me a guard is working. That one tells me a guard has silently
   stopped, which is the failure that actually hurts.
 
-I'm building a reference implementation of these ideas as I go — a common
+I'm building a reference implementation of these ideas as I go: a common
 decision envelope, a read-only surface that renders the live chain, a demo mode
 that shows the shape without any live system behind it. It's in-progress and not
 something I'm pointing anyone at; the thinking is ahead of the code, which is the
@@ -253,20 +261,20 @@ right order.
 ## Where this goes
 
 I think teams operating autonomous systems are about to learn, the expensive
-way, that **the observability that matters for an agent isn't CPU and latency —
-it's the decision trail.** The dashboards will keep getting better at telling
+way, that **the observability that matters for an agent isn't CPU and latency.
+It's the decision trail.** The dashboards will keep getting better at telling
 you the service was healthy while the agent did something it should never have
 been allowed to do, because "healthy" and "authorized" are different questions
 and only one of them is on the wall. What separates a fleet you can let run
 unattended from one you have to babysit is whether every judgement it makes on
-its own behalf is a legible, queryable, correlated event — and whether you're
+its own behalf is a legible, queryable, correlated event, and whether you're
 alarmed the moment those judgements go quiet.
 
 The endgame I'm working toward is a system where *why was this allowed* is a
-single query across every layer — access, effect, human floor, parity,
-conformance — threaded by one id, resting on named rules and relationships, with
+single query across every layer (access, effect, human floor, parity,
+conformance), threaded by one id, resting on named rules and relationships, with
 a clock on anything still only watching and an alarm on anything that stops
 asking. Not because I'll be watching it act. Because I built it so that
-everything it decides, it decides *out loud* — and a system that decides out
+everything it decides, it decides *out loud*, and a system that decides out
 loud is one I can hand real reach and still sleep, since the record of why it
 was allowed to is already written before I ever go looking for it.

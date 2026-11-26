@@ -1,0 +1,261 @@
+# The Data Spine: Publish Once, Keep It Current, Serve It
+
+*An essay from a personal engineering lab: the thinking, not the tooling.*
+
+I run a small lab. It is not a product, not a company, and not anyone's
+roadmap. This essay is different from most of the others in one respect, and I
+want to say so before anything else: **it is a design study.** The data
+platform I describe here does not run in my lab. I have reasoned about it,
+drawn it, and argued with it on paper. I have not built it, and parts of it I
+cannot yet defend with measurements. Read it as architectural thinking under
+validation, not as a report from a running system.
+
+The idea I keep coming back to is small. Most estates hold many copies of
+"now". A loan's status lives in the application that recorded the loan, in the
+copy a reporting job made last night, in the cache next to the web front end,
+and in whatever an assistant pulled into its context this morning. Each copy
+was sensible when it was made. Together they are a standing disagreement about
+what is true. A data platform of this kind would publish each fact once,
+keep business state current as events happen, and serve it where it lives, so
+that applications and agents stop copying state.
+
+My motto for it is three short verbs: publish once, keep it current, serve it.
+
+---
+
+## Where the copies come from
+
+Every example in this essay is illustrative and invented. Think of a public
+library with members, loans, returns and several branches. Nothing here
+describes a real system.
+
+The starting point is ordinary. Each application owns its data. The lending
+system has its tables, the returns system has its own. When a third
+application needs to know which loans are overdue, someone builds an interface
+between it and the first two. The next consumer needs another interface. The
+count of connections is the number of producers times the number of consumers,
+and every one of them is a small piece of code with its own failure modes, its
+own schedule and its own idea of what a field means.
+
+The arithmetic is the whole argument for a backbone. In this design every
+producer would publish its facts once to one shared spine, and every consumer
+would read from that spine, so the connections become producers plus consumers.
+A new consumer would add one connection, not one per source. A new producer
+would be visible to everyone who is allowed to see it, without anyone writing
+glue.
+
+I call that backbone the Data Spine. It is not one product or one box. It is
+meant as the container for three planes that I describe below, and the name is
+a reminder that things attach to it from the side.
+
+---
+
+## Cleaning once, at the source
+
+Raw data is rarely fit to use. Fields arrive in three formats, identifiers
+disagree, and some records are duplicates of others. In most estates every
+consumer cleans the same data again for itself. Ten consumers means ten
+cleaning jobs, ten slightly different results, and ten arguments about which
+number is right.
+
+The design move is to do that work once, at the source. Each data domain would
+take its own raw data and turn it, once, into a cleaned and conformed form. I
+use the word silver for that stage: no longer raw, not yet shaped for one
+particular report. The domain that knows the data best would own the quality of
+its silver. The people running the lending domain know what a renewed or
+cancelled loan looks like. Nobody downstream should guess.
+
+That ownership is the part I care about most. A conformed stream with a named
+owner is a thing you can hold to account. A cleaned table in somebody's
+private pipeline is not. Once silver is published, nobody downstream would
+ingest and clean it again. They would consume it, and when it is wrong, they
+would know whom to tell.
+
+This is also where data contracts would earn their place. The owner states what
+the stream contains and what it promises, in a form a machine can check. A
+change that would break a consumer fails before it ships rather than after.
+
+---
+
+## The gap that streams leave open
+
+A clean stream of events solves the copying problem for the facts themselves.
+It does not solve it for what applications do with them.
+
+Consider the question "which loans are overdue, and for which members?" The
+answer needs a stream of loans, a stream of returns at the desk, and a rule for
+when a loan counts as overdue. Every application that wants this answer
+subscribes to both streams, joins them, and keeps the running result in its own
+local store. That is a long, stateful computation: it has to survive restarts,
+handle events that arrive late or out of sequence, and stay correct as the
+rules change.
+Written once, it is fine. Written again in each application, by different
+people, it becomes a new family of copies. The estate has traded copies of raw
+data for copies of derived state, and the derived copies are harder to spot
+because each one looks like a feature.
+
+So streams alone are not enough. The state that sits between "an event
+happened" and "an application needs an answer" still has no home.
+
+---
+
+## The Streamhouse: state kept current, next to history
+
+The answer I am reasoning toward is an open, vendor-neutral pattern I call the
+Streamhouse. It is a way to arrange things, not something to buy. In this
+design the Streamhouse would keep business state current by key. There would be
+one current record per loan, per return, per member, updated as each event
+arrives. That record would be served as a live view, so an application asks for
+the overdue loans and reads the answer instead of rebuilding it.
+
+Beside that would sit an analytical plane. Its relationship to the streams is
+the second half of the pattern. Streams would land in the analytical plane as
+tables, continuously, so the two stay in sync by construction rather than by a
+nightly copy that someone has to remember to check. The same facts feed both.
+
+That gives three kinds of question, and each would have a natural home.
+
+The state right now belongs in the Streamhouse: what is the status of this loan
+at this moment. The last few hours is a question about recent events and
+movement: how many returns in the past hour, how is the backlog at the desk
+trending. Years of history belong in the analytical plane: which branches grew,
+what did last year look like. A mistake I would expect is answering all three
+from one store, usually the analytical one, and then wondering why the "now"
+answer is a day old.
+
+The Data Spine, then, would contain the streaming plane (where events flow),
+the Streamhouse (where state is kept current and served as views), and the
+analytical plane (where history accumulates and is queried at scale).
+
+---
+
+## Four ways to serve
+
+A fact published once still has to reach different kinds of reader, and they
+do not want the same thing. I have settled on four ways to serve.
+
+An application that must react to something, such as sending a reminder when a
+loan becomes overdue, would read an event stream. It wants to be told.
+
+An application that needs the current picture would read a live view, over SQL
+or over REST. It wants to ask. This is the case the Streamhouse is designed for.
+
+An agent would read through MCP tools, behind the agent corridor. It wants to
+ask in a way that is checked, scoped and recorded. The next section explains
+why this is a separate door.
+
+Analytics would run queries at scale against the analytical plane. It wants to
+scan a great deal of history cheaply, and it does not mind waiting a little.
+
+Four doors, one set of facts. The point of keeping them as doors to the same
+spine, rather than four separate systems, is that "overdue" would mean one
+thing everywhere.
+
+---
+
+## Why agents need their own door
+
+I could have said agents are just another consumer and given them the SQL
+endpoint. I decided against it, for reasons that come from the rest of my lab.
+
+A person who runs a query is accountable. If the query reads something it
+should not have, there is someone to ask and a consequence that lands on a
+name. An agent is not accountable in that sense. It acts on a prompt and a
+context, and it can be wrong with great confidence. That does not make it
+untrustworthy by nature. It means accountability has to be built around it,
+because it cannot be assumed to come with it.
+
+Roles help, but only partly. A role grants permissions: this identity may read
+this table. It says nothing about behaviour: how much, how often, for what
+purpose, and in what combination with other reads. A permitted read pattern for
+a person can be a worrying one for an agent that issues ten thousand of them.
+
+An endpoint has a similar limit. It tells an agent what can be called. It does
+not tell it what the data means. A column named "status" with a handful of
+integer values is callable, and still opaque. An agent that guesses the
+meaning will guess fluently.
+
+So in this design agents read through the corridor, the same one that governs
+every other agent call, as described in [The Trust Plane](03-the-trust-plane.md)
+and [The Tool Plane](10-the-tool-plane.md). Each data view would be exposed as a
+typed tool. The corridor asks whether this identity may call it, what the call
+does, and whether a person must be asked. Beside the data would sit a meaning
+layer, a description of what each field and each view stands for. I treat that
+meaning layer as an idea I believe in and have not proven. It is the subject of
+[The Knowledge Service](17-the-knowledge-service.md), and I will not pretend
+here that it works.
+
+---
+
+## What it costs
+
+A design with no costs is a sales pitch, and this is not one. These are the
+trade-offs I can already see, before building anything.
+
+Exactly-once processing, where each event affects state one time and no more,
+would cost latency, because the system has to coordinate to guarantee it. The
+cheaper alternative is at-least-once processing, where an event may arrive twice.
+That is safe only if every update is an idempotent upsert: applying the same
+event again leaves the record unchanged. Choosing between them is a decision
+per flow, not a global setting.
+
+Serving shared state would not remove local caches. A hot path that needs an
+answer in a very short time may keep a local copy, and that is acceptable if it
+is a declared cache rather than a hidden second source of truth. A shared view
+also becomes a contract. If its shape changes, every reader is affected, so the
+views need versions and a period in which old and new both exist.
+
+History would land in the analytical plane in minutes, not seconds. For questions
+about years, that is fine. For a question that wants the last ten seconds,
+it is the wrong door, and the live view is the right one. Retention and replay
+are their own design problem: how long events stay on the spine, what it takes
+to rebuild a view from them, and what happens to a view when its rules change.
+
+---
+
+## What I'm learning in the lab
+
+Honest things, again, with the first one repeated on purpose: **this design
+does not run in my lab yet.** It is under validation. What I have is reasoning,
+and the things the rest of my lab has taught me about similar problems. What
+follows is what I have not proven.
+
+- **Latency and the cost of the guarantee.** I do not know what exactly-once
+  costs in practice for the flows I would care about. I have an argument, not a
+  measurement.
+- **Where the line sits between a shared view and local state.** My instinct is
+  that applications should keep only their own logic and read shared state. In
+  practice some state belongs to one application and should stay there. I do
+  not yet know the rule that separates the two, and I suspect it will be
+  settled case by case.
+- **Where the serving layer runs.** Close to the data, close to the
+  consumers, or in the corridor itself? Each answer moves the latency, the
+  failure modes and the place where access is checked.
+- **How long history stays replayable.** Replay is only as good as what was
+  kept. Keeping everything is expensive and keeping little makes rebuilds
+  impossible.
+- **The meaning layer.** I believe agents need it. I have not shown that it
+  makes them more accurate, and I would not claim it until I can compare the
+  same questions with and without it.
+
+The lesson from the rest of my lab applies here too: a design that reads
+well is not evidence that it works. Until something runs and I can look at it,
+this stays a study.
+
+---
+
+## Where this goes
+
+If the design holds, applications would get thinner. They would read a shared
+view, keep the logic that is genuinely theirs, and stop carrying their own copy
+of the estate's state. [Thin Applications](15-thin-applications.md) is about
+that side of it: what an application becomes when the data is not its job.
+
+The Data Spine sits inside the platform block of the map I draw in
+[Four Blocks](14-four-blocks.md), served through the same corridor as
+everything else an agent touches. It would be one more place where a fact
+lives once, and where an answer to "what is true now" has a single address.
+
+The next step is not more drawing. It is to take one small domain, publish its
+silver, keep one view current, and measure what the costs in this essay
+actually amount to. Until then I will keep the claims as small as the evidence.
