@@ -2,17 +2,14 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-A companion piece I wrote earlier is about *what* an agent should be allowed
-to do, advancing in stages as autonomy and accountability climb together.
-This one is about the layer underneath that: *how* it touches anything at all.
-You can get the governance philosophy exactly right and still lose, because
-the agent reached past your gates and ran a command directly. So I want to be
-narrow and concrete here, about the plumbing of access.
-
-The lab exists to answer questions with my hands. The question behind this
-paper is uncomfortable and unavoidable the first time you give an agent real
-reach: **what, exactly, is it holding when it acts, and who can see, undo,
-and refuse what it does?**
+The first time I gave an agent real reach, I could not answer a plain
+question: **what, exactly, is it holding when it acts, and who can see, undo,
+and refuse what it does?** A companion piece I wrote earlier is about *what* an
+agent should be allowed to do. This one, from my personal lab, is about the
+layer underneath: *how* it touches anything at all. You can get the governance
+right and still lose, because the agent reached past your gates and ran a
+command directly. So I want to be narrow and concrete, about the plumbing of
+access, and exact about which parts of it bind.
 
 ---
 
@@ -26,35 +23,26 @@ It works in the demo. It is also, for an agent specifically, the wrong shape.
 A human with the admin key is bounded by things that don't apply to the agent.
 A human gets tired, hesitates, notices the directory looks wrong, asks a
 colleague. An agent will confidently run a destructive command at three in the
-morning because a malformed plan said to, and it will do it at machine speed,
-across every host the key can reach, with no pause where doubt would have
-lived. The credential *is* the blast radius, and a raw credential in an agent's
-hands is a blast radius with the safety removed.
+morning because a malformed plan said to, at machine speed, across every host
+the key can reach, with no pause where doubt would have lived. The credential
+*is* the blast radius.
 
-Three properties are missing, and all three matter:
-
-- **No mediation.** Nothing stands between the intent and the effect. There is
-  no point where a policy could say "not that, not there, not now."
-- **No identity.** The action arrives as "the holder of the key," not "this
-  agent, in this session, acting for this purpose." You cannot scope what you
-  cannot name.
-- **No accountability.** When something goes wrong, and with an agent it will,
-  there's no durable record of who did what, in what order, to which system.
-  You're reconstructing an incident from shell history and hope.
-
-So the naive model fails not because agents are reckless but because it gives
-them *direct, unaccountable, unscoped* power and relies on judgement they
-structurally do not have. The fix is not to make the agent more careful. The
-fix is to make direct access impossible.
+Three properties are missing. There is no **mediation**: nothing stands between
+intent and effect, so no policy can say "not that, not there, not now." There
+is no **identity**: the action arrives as "the holder of the key," and you
+cannot scope what you cannot name. There is no **accountability**: when
+something goes wrong, you reconstruct the incident from shell history and hope.
+The fix is not to make the agent more careful. It is to make direct access
+unnecessary.
 
 ---
 
 ## The mediated plane
 
 The first principle I settled on is the one everything else hangs from:
-**the agent never holds the raw credential and never talks to the system
-directly.** Every action goes through a single mediating layer, a policy
-enforcement point, that sits in front of every tool, every host, every API.
+**the agent should not hold the raw credential or talk to the system
+directly.** Every action is meant to go through a single mediating layer, a
+policy enforcement point, in front of every tool, host and API.
 
 I think of it as a *trust plane*, which is the name I used when I wrote this
 and the one I keep in the title. I now call the same thing **the agent
@@ -62,8 +50,8 @@ corridor**: one gateway that every agent call passes through. It is not a
 single service so much as a discipline that all capability is expressed
 *through* it and never around it. I use "plane" and "corridor" for the same
 thing below, and [Four Blocks](14-four-blocks.md) shows where it sits among the
-other parts. It
-does three jobs that the naive model couldn't:
+other parts. It is meant to do three jobs the naive model couldn't, and a later
+section says which of them bind today:
 
 ```
    agent intent
@@ -73,7 +61,7 @@ does three jobs that the naive model couldn't:
  │   trust plane (policy enforcement)   │
  │  • identity: who, in which session   │
  │  • scope:    is this allowed, here   │
- │  • audit:    record it, immutably    │
+ │  • audit:    record it               │
  └─────────────────────────────────────┘
         │ (only sanctioned, scoped actions pass)
         ▼
@@ -86,69 +74,71 @@ does three jobs that the naive model couldn't:
   reach. The plane resolves "who is asking" before it ever asks "is this
   allowed."
 - **Policy-enforced.** The plane is where the rules live, *outside* the thing
-  doing the work. The agent can be wrong, jailbroken, or confused; the policy
-  decision doesn't move, because it isn't the agent's to make.
-- **Fully audited.** Every action through the plane emits a durable, attributable
-  record. Not a log file on the box the agent can rewrite, an append-only
-  trail off to the side, the kind you can replay an incident from.
+  doing the work. The agent can be wrong or confused; the policy decision is not
+  the agent's to make.
+- **Audited.** Every action through the plane is meant to leave a durable,
+  attributable record, not a log file on the box the agent can rewrite but a
+  trail off to the side that an incident can be replayed from.
 
 One non-obvious corollary took me a while to internalize, and it's the most
 important structural rule I hold: **the enforcement point must not also hold the
-keys it's protecting.** The layer that decides "is this allowed" should be
-separate from the layer that *can do the dangerous thing*. If you colocate
-policy with high-privilege execution credentials, you've built a single object
-whose compromise hands an attacker both the decision and the power: maximum
-trust sitting on maximum blast radius. Keep them apart. The plane judges; a
-separate, narrowly-scoped executor acts, and only on a judgement that already
-passed.
+keys it's protecting.** If policy and high-privilege execution credentials sit
+in one object, its compromise hands an attacker both the decision and the power.
+The plane should judge and a separate, narrowly-scoped executor should act,
+only on a judgement that already passed. That is the design, and I have not
+verified that every tool follows it.
 
 ---
 
-## One question, three answers: the shape of the policy
+## Three questions, and what binds for each
 
-"Policy-enforced" is a comfortable phrase that hides the question it's standing
-on: *what, exactly, does the plane decide?* For a long time I let several
-overlapping mechanisms each answer some version of "is this allowed," and the
-result was the worst of both worlds: the same question answered in three
-places, three ways, and nobody able to say which answer actually counted. The
-clarity came the day I stopped treating authorization as one vague question and
-split it into three that are genuinely different, and gave each exactly one
-owner.
+"Policy-enforced" is a comfortable phrase that hides the question it stands on:
+*what, exactly, does the plane decide?* For a long time several overlapping
+mechanisms each answered some version of "is this allowed," and nobody could say
+which answer counted. The clarity came when I split authorization into three
+different questions and gave each one owner.
 
-- **May this *identity* use this *tool* at all?** The coarse gate: it knows who
+- **May this *identity* use this *tool* at all?** The coarse gate. It knows who
   is asking and which capability they want, and nothing about the specifics. I
   decide it by reasoning over *relationships* (who acts for whom, which role may
-  use which tool) rather than a flat list, for reasons the [identity and
-  secrets](11-identity-and-secrets.md) essay takes apart in full. The point here
-  is only that this question is about *identity × capability*, and stops there.
-- **Is *this specific command* a read, a write, or a secret-read?** The question
-  almost everyone skips. Systems check that you may *reach* a tool and never
-  check what the call actually *does*, but a harmless read and an
-  unrecoverable delete arrive through the very same authorized tool. Only a layer
-  that inspects the command itself, and classifies its *effect*, can tell them
-  apart. That layer has to live inside the tool surface, because it is the only
-  place the command string exists to be read.
-- **Does this effect need the human, or is it in the never-unattended set?** The
-  last question is about consequence, not identity or syntax. It is graded by
-  blast radius: reversible things proceed and are audited, stateful or wide
-  things ask, and a small floor of catastrophic effects is never autonomous.
-  It's the gradient the next sections describe.
+  use which tool), which the [identity and secrets](11-identity-and-secrets.md)
+  essay takes apart.
+- **What does *this specific call* do: read, write or secret-read?** Systems
+  check that you may *reach* a tool and never check what the call does, but a
+  harmless read and an unrecoverable delete arrive through the same authorized
+  tool. Only a layer that inspects the command can tell them apart, so it has to
+  live inside the tool surface, where the command string exists.
+- **Must a person be asked?** This is about consequence, not identity or syntax.
+  It is graded by blast radius, in the sections below.
 
-The rule that makes this hold together: **each question is answered in exactly
-one place, and its answer travels forward as a typed verdict** (*allow*,
-*needs-a-human*, *deny*) that later layers honour rather than re-litigate. They
-*can't* be collapsed into one check even if you wanted to: the identity layer
-can't see the command, the command layer runs after identity is already resolved
-and can't see who's asking, and the human-floor lives on a surface the others
-don't. Three questions, three owners, one verdict flowing through.
+Each question is answered in one place, and the answer travels forward as a typed
+verdict (*allow*, *needs-a-human*, *deny*) that later layers honour rather than
+re-litigate.
 
-And the corollary that cost me real embarrassment before I learned it: the layer
-that decides "what does this command do" must sit at the **shared choke point
-every client passes through**, not inside any one client. The moment I put that
-check in a single entry path, the other paths (a voice relay, a chat bridge,
-anything reaching the same tools a different way) inherited *no* check at all. A
-guard only the front door has is a guard the side doors don't, which is the same
-lesson as the session-surface section below, arriving one layer earlier.
+### What binds today, per question
+
+Three questions are easy to draw and easy to overclaim. For each one, here is
+whether a wrong call would be stopped, recorded, or neither.
+
+**Question one, the identity gate, binds.** The gateway decides which identity
+may call which tool, and an identity that has not been granted a tool cannot
+call it. A wrong call here is stopped.
+
+**Question two, what a call does, mostly observes.** The layer that classifies a
+call as read, write or secret runs in shadow on the command path. It records
+what it would have decided and blocks nothing. Two things do bind: reading
+secret paths is denied, and hooks on every surface block forcing an overwrite of
+a credential and destroying a protected machine. For everything else a wrong
+classification is recorded, not stopped.
+
+**Question three, must a person be asked, is a judgement plus a record.** The
+bridge that would carry an approval request to me out of band records the
+request and executes nothing. The green and yellow grading is a judgement I wrote
+down, and nothing enforces it. A call I should have graded yellow and treated as
+green would be neither stopped nor flagged. At best it shows up in the record
+afterward, and emitting that record is itself a habit, except where a wrapper
+does it. The two hook-blocked actions are the only part of the red floor that
+code stops; the rest of it is written.
 
 ---
 
@@ -194,13 +184,21 @@ always to use it because it is quick and it always works. That is how the
 emergency door becomes the routine one, and then the structure is theatre.
 
 And the principle that keeps the escape path honest: **the mechanism is the
-elevation.** Entering through that door is elevated because of how it reaches
-in, not because of what the command does once inside. "It's only a read" does
-not downgrade it. Reading through the emergency door is still an emergency-door
-action, approved per occurrence and audited as one. You cannot launder a
-powerful mechanism by pointing at a harmless payload. The same applies to
-anything that bypasses the corridor itself, or that force-overwrites a
-credential: going around is the elevated act, whatever the intent.
+elevation.** Grade by effect and consequence, and a read has consequences too:
+it can disclose information, and what it discloses can travel into a later call.
+So entering through that door is elevated because of how it reaches in, not
+because of what the command does once inside. "It's only a read" does not
+downgrade it. A read through the emergency door needs approval for each
+occurrence, like any other action through it. You cannot launder a powerful
+mechanism by pointing at a harmless payload, and the same applies to anything
+that bypasses the corridor or force-overwrites a credential.
+
+Here is what covers what. The normal gateway covers every call an identity makes
+through it, reads included, with the identity gate and the denial of secret
+paths. Outside it, access is limited by little: the two hook blocks that run on
+every surface, and the per-occurrence approval, which is a written rule and not
+code. The repair path is for one person, me, the single human operator. That an
+agent does not use it on its own is also a written rule.
 
 ---
 
@@ -214,13 +212,14 @@ something, and I apply it to writes as a graduated scale, not as a class.
 My first version gated all maintenance writes alike: every write needed an
 approval. That was the single largest cost in the whole design. It stopped an
 unattended session from clearing a cache on the same terms as killing a process
-on a live database. Reads were already free. The fix was to grade writes by
+on a live database. Reads through the normal path were already free, which is
+itself a judgement, since a read can disclose. The fix was to grade writes by
 **blast radius**, with the same three words I use for risk everywhere else.
 
 - **Green: reversible in place.** Restarting a stateless unit, clearing a cache,
   rotating a log, re-running a failed job. These proceed, and the audit trail
-  is the control. The agent also publishes a config event, so the record of the
-  change is complete.
+  is the control. The agent is also meant to publish a config event. That is a rule,
+  and only a wrapper checks it, so the record can have gaps.
 - **Yellow: stateful or wide.** Anything touching a database, a queue or a
   volume, stopping a service instead of restarting it, a change fanned out over
   many hosts, an edit that survives a reboot. These ask a person. Unattended,
@@ -237,12 +236,8 @@ on a live database. Reads were already free. The fix was to grade writes by
 
 If I cannot place a command confidently in green, it is yellow.
 
-I should be honest about how much of this is enforced. Parts of the red floor
-are mechanised by hooks (overwriting a credential, destroying a protected
-machine) and the rest is on the honour system. The split between green and
-yellow is a judgement I make and write down, and no hook classifies blast
-radius yet: today a tool separates reads from writes and stops there. So the
-green/yellow line is on the honour system, and the essay on
+As the passage above says, only the two hook-blocked actions of the red floor
+are mechanised, and the green/yellow line is on the honour system. The essay on
 [honest labels](18-honest-labels.md) is about why I now say so next to each
 rule.
 
@@ -250,16 +245,11 @@ New enforcement follows the same caution. A layer that decides what a command
 does starts in **shadow**: it records what it *would* have blocked while
 nothing is blocked, and I compare that with what really happened. Shadow gets a
 review date on a clock, and the date forces a decision: enforce, narrow, or
-re-ratify. Letting the date pass quietly is the failure the clock exists to
+re-ratify, which means a person keeps watching for a stated reason and a new
+date. Letting the date pass quietly is the failure the clock exists to
 prevent, and I have let one pass, which is a good reason to write it down. Until
 a layer is enforcing, the absence of a gate is not permission, and I act as if
 the gate were there.
-
-There is a symmetry with the companion essay's keystone. Control is
-reversibility plus review plus scope, and the access plane is where I
-*operationalize* it. Reads and green writes are reversible, so they flow.
-Yellow writes are reviewed per occasion. The irreversible and the out-of-scope
-hit a wall. The plane is the keystone principle made into plumbing.
 
 ---
 
@@ -274,34 +264,68 @@ door could fire, unchallenged, through a side door I'd half-forgotten I'd
 built. My safety story was real on exactly one path and fiction on the rest.
 
 The lesson generalizes into a rule: **enforcement must live at a layer every
-surface inherits, not be re-implemented per surface.** I moved the hard blocks
+surface inherits, not be re-implemented per surface.** The same applies to the
+classifier of what a call does: when I put that check in one entry path, a voice
+relay and a chat bridge inherited no check at all. I moved the hard blocks
 into a hook that fires before *any* tool call regardless of which surface
 invoked it, materialized to a fixed, branch-independent location so a session
-can't accidentally start without it. One enforcement point, all doors.
+can't accidentally start without it. That covers the two hook-blocked actions
+and nothing more, so I do not claim all doors are closed.
 
-But the part I want to dwell on is *how much* to gate, because the instinct is
-to gate everything and the instinct is wrong. The right posture is asymmetric:
+How much to gate is the other half, because the instinct is to gate everything
+and the instinct is wrong. The right posture is asymmetric:
 
-- **Hard-block only the genuinely irreversible / out-of-scope.** The wall is
-  reserved for the small set of action classes where "deny with no recourse" is
-  the correct answer on an interactive surface: the things you can't undo and
-  almost certainly shouldn't be doing from a phone.
+- **Hard-block only the genuinely irreversible or out-of-scope**, the things you
+  can't undo and almost certainly shouldn't be doing from a phone.
 - **Let the interactive surface do its own confirming for everything else.** A
-  reversible action that just needs a sanity check doesn't need a custom gate;
-  the interface already lets a human say yes or no. Building a bespoke prompt
-  for it adds friction and audit weight for no safety gain.
-- **Earn more gates from telemetry, don't pre-gate by imagination.** This is the
-  inversion that mattered. I stopped trying to enumerate every dangerous thing
-  up front and instead started *injecting context and observing*. Gates get
-  *earned* by evidence: a class of action that telemetry shows actually goes
-  wrong, or actually gets attempted out of scope, gets a gate. The rest stays
-  open until the data says otherwise. You add walls where the system shows you
-  it needs them, not where your anxiety guesses they might belong.
+  reversible action that needs a sanity check doesn't need a custom gate; the
+  interface already lets a human say yes or no.
+- **Earn more gates from telemetry, don't pre-gate by imagination.** I stopped
+  trying to enumerate every dangerous thing up front and started *injecting
+  context and observing*. A class of action that telemetry shows going wrong, or
+  being attempted out of scope, gets a gate. The rest stays open until the data
+  says otherwise.
 
 This keeps the plane from collapsing into the over-governed corner where every
-action waits on a human and nobody uses the thing. Gate the unforgiving; watch
-the rest; let the telemetry, not the imagination, tell you where the next wall
-goes.
+action waits on a human and nobody uses the thing.
+
+---
+
+## What I have not defended against
+
+This is a plain threat model, and it is untested. I have not attacked these
+controls adversarially, I have not run a prompt-injection test, and I have no
+comparison against a simpler baseline. For each risk below I name what would
+still apply if the model were fooled.
+
+**Untrusted content treated as an instruction.** Tool results, documents and
+captured lessons all reach the model as text, and it cannot reliably tell data
+from a command. If it is fooled, the identity can still call only the tools it
+was granted, secret paths still cannot be read, and the two hook-blocked actions
+stay blocked. Anything green by my own judgement inside the granted tools would
+go through.
+
+**A read that leaks into a later call.** A fooled model can read something it is
+allowed to read and carry it into a write or a message it is also allowed to
+make. Nothing tracks that flow. The secret-path denial and the tool grant limit
+how bad it gets, and the record shows it afterward, if it was emitted.
+
+**A reviewing session and a merging session agreeing to change their own
+rules.** Nothing binds a person's approval of a rule change to the exact
+revision that merges, and that the builder does not merge its own work is a
+written rule. With one human operator, "independent" means a different session
+or model. What exists against this is the rule, the identity grants each session
+holds, and the audit record. I have not checked whether such a change could
+also loosen the hooks, which is the first thing I would test.
+
+**The single enforcement point as an availability risk.** One gateway is one
+point of failure, and it has already taken down every new session once (below).
+Failing closed means that outage denied rather than permitted, so that time the
+cost was availability. I have not shown that every failure mode is safe, and
+recovery leans on the repair path, which is a rule and not a lock.
+
+Each control here is a design intent with its status stated, not a measured
+result.
 
 ---
 
@@ -324,16 +348,13 @@ Honest things, from building this rather than diagramming it:
   probes, a refusal to restart the mediator while a backend is wedged), which I
   should have seen coming and didn't.
 - **Separating policy from credentials is easy to say and annoying to do.** The
-  convenient thing is always to put the key next to the thing that needs it.
-  Keeping the enforcement point credential-free means more moving parts, more
-  indirection, more "why is this here and not there." It's worth it, and it's a
-  standing temptation to cut the corner.
+  convenient thing is always to put the key next to the thing that needs it, and
+  keeping the enforcement point credential-free means more indirection. It's
+  worth it, and it's a standing temptation to cut the corner.
 - **The audit trail's value is invisible until the one time it isn't.** Most
-  days the durable record of every action is dead weight I'm paying for and not
-  reading. The first incident where I could replay exactly what happened, in
-  order, attributed, paid for all of it at once. You build it on faith and
-  collect on it rarely and enormously. The sharper version of the lesson (that
-  the *decisions* the plane makes, not just the actions it permits, are the thing
+  days the record is dead weight I'm paying for and not reading. The first
+  incident where I could replay what happened, in order and attributed, paid
+  for all of it. The sharper version (that the *decisions* the plane makes are
   worth streaming and querying) grew into [its own essay](12-the-decision-trail.md).
 - **Redundant guards drift, and the cheap one loses.** My instinct was to defend
   in depth by putting the "is this a dangerous command" check in more than one
@@ -348,30 +369,21 @@ Honest things, from building this rather than diagramming it:
   my early gaps were not missing walls but missing *signal*: I couldn't earn a
   gate because I couldn't see the thing that should have triggered it.
 
-I'm building a reference implementation of this as I go. It's in progress and
-not something I'm pointing anyone at. The access plane is the kind of thing
-that's only as good as its weakest unguarded door, and I'm still finding doors.
+There is a curated public snapshot of some of the code, which shows the
+contracts and not a deployment. The access plane is only as good as its weakest
+unguarded door, and I'm still finding doors.
 
 ---
 
 ## Where this goes
 
-I think the industry is going to learn, expensively, that the dangerous part of
-agent autonomy was never the model's reasoning. It was the *raw credential in
-its hands.* The instinct will be to make agents more cautious. That's solving
-it at the wrong layer. Caution is a property you can't verify; mediation is a
-property you can build. The agent doesn't need to be trustworthy if it
-*structurally cannot* act except through a plane that is identity-scoped,
-policy-enforced, and fully audited, where the routine flows free, the
-stateful asks a person, and the irreversible is never left to the agent.
+I think the dangerous part of agent autonomy was never the model's reasoning but
+the raw credential in its hands. Caution is a property I cannot verify, and
+mediation is one I can build. That is a design bet, not a result, and I have not
+tested it against someone trying to break it. What binds today is narrow: the
+identity gate, the denial of secret paths, and two hook blocks. Around them sit
+a shadow classifier, a written grading by blast radius, and review habits.
 
-The endgame I'm working toward is a system where I can hand an agent real reach
-and feel calm about it, not because I trust the agent, but because I trust the
-*plane*. Where capability lives only on surfaces that are reversible and under
-review, each action takes the path whose purpose fits, the escape path is a rare and
-loud event, and the next wall gets built the day the telemetry asks for it and not
-before.
-
-I don't know how far up that goes. I'm fairly sure the only way to find out is
-to build the plane, route everything through it, and watch for the door I
-forgot.
+I want three things next: a decision on the shadow classifier, an adversarial
+test of the identity gate and the two hook blocks, and a check that every new
+tool is routed through the corridor and none around it.

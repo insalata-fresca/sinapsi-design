@@ -2,10 +2,8 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product and not a company; it's where I test,
-with my hands, the claims I'd otherwise only have opinions about. One of those
-claims is the seductive one everybody is making right now: *let the agent build
-the services.* Give it a task, it writes the code, it ships a thing. The demos
+The claim I trust least right now is *let the agent build the services.* I
+tested it in my lab, a personal one. Give the agent a task, it writes the code, it ships a thing. The demos
 are real. What the demos hide is the bill that arrives a month later, when the
 agent has built not one service but forty, each one slightly different, and you
 are the only person who understands any of them, and you don't, really, anymore.
@@ -203,8 +201,8 @@ be undone and how legible its changes are. Reproducibility manufactures both:
 - Because the artifact is immutable and digest-addressed, **rollback is trivial
   and total**: go run the previous digest, which still exists, unchanged. A bad
   version shipped is a footnote, not an incident.
-- Because deploy is declarative reconciliation from an event, **there is no
-  imperative blast radius**: the agent doesn't run a bespoke script that could do
+- Because deploy is declarative reconciliation from an event, **the
+  imperative blast radius is much smaller**: the agent doesn't run a bespoke script that could do
   anything; it bumps a version and emits an event, and the system converges to a
   described state.
 - Because the fleet is one canonical stack with shared libraries, **a change is
@@ -247,8 +245,9 @@ A few honest things from building this rather than diagramming it:
   consistency; it's actually a maintenance burden invented to satisfy an
   aesthetic. The recipe-plus-snapshot path is less satisfying and far more durable.
 - **The boring part is the whole part.** None of this is clever. It's just
-  *refused shortcuts*, made structural so they can't be taken, and that, it
-  turns out, is what "you can let the agent ship" is actually made of.
+  *refused shortcuts*, written down as rules and, where I could, built so they
+  are harder to take, and that, it turns out, is what "you can let the agent
+  ship" is actually made of.
 - **A backend behind a shared gateway is not a one-step deploy, and the obvious
   health check lies.** When the thing you're swapping sits behind a front door
   that pins its tool schema at connect-time, "restart it and call it once" quietly
@@ -259,8 +258,8 @@ A few honest things from building this rather than diagramming it:
   returned. A call-canary false-greens here, which is the most dangerous kind of
   green: the one that confirms the thing you didn't actually check.
 
-I'm building this out as I go. It's in-progress and not something I'm pointing
-anyone at. The discipline is ahead of the polish, which is the right order.
+There is a curated public snapshot of some of the code, which shows the contracts and not a deployment. The discipline is ahead
+of the polish.
 
 ---
 
@@ -279,5 +278,5 @@ declarative reconciliation so deploys have no imperative blast radius, and
 recipe-plus-snapshot reproducibility for the software I didn't write. None of it
 is about the agent. All of it is what *earns* the right to let the agent ship.
 
-Reproducibility first, autonomy second, in that order, on purpose. The lab keeps
-confirming it's the only order that holds.
+So the order I follow is reproducibility first and autonomy second, and so far
+the lab has not given me a reason to swap them.

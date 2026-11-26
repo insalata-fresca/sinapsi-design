@@ -267,16 +267,16 @@ A few honest things from building this rather than theorising about it:
   out-stubborn my own impatience.
 - **The same shape guards more than migrations.** I built this to prove a rewrite
   was safe, and then found the identical discipline promoting a new *policy* layer
-  from watching to enforcing (the [agent corridor](03-the-trust-plane.md) gates new layers this way): run it in shadow, diff what it *would* have decided
+  from watching to enforcing (the [agent corridor](03-the-trust-plane.md) puts new layers through this, as a practice
+and not a mechanism): run it in shadow, diff what it *would* have decided
   against what actually happened, and refuse to let it enforce until that diff is
   clean. "Old versus new on real input, gated on evidence" turns out to be the
   general move for any change where being wrong is expensive and reversibility is
   running out, which is also why the [decisions a system
   makes](12-the-decision-trail.md) belong on the same kind of stream the diffs do.
 
-I'm building a reference implementation of these ideas as I go. It's
-in-progress and not something I'm pointing anyone at. The value here is the
-shape of the argument, not the code under it.
+There is a curated public snapshot of some of the code, which shows the contracts and not a deployment. The value here is the shape
+of the argument, not the code under it.
 
 ---
 
@@ -296,5 +296,5 @@ The endgame I'm working toward is a world where a migration stops being an act
 of faith. Where "looks the same" is a thing I say casually and then go *prove*,
 on real input, on the surface that matters, with the switch held until the
 evidence (not the calendar, not the demo, not my own optimism) says it's
-earned. That's a slower way to release a rewrite. It's also the only version of
-releasing a rewrite that lets me sleep.
+earned. That's a slower way to release a rewrite. It is the version I can defend
+afterwards with a diff and a ledger.

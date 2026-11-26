@@ -2,10 +2,8 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product, not a company, and not anyone's roadmap.
-This essay started with an argument I kept having with myself about a folder.
-The folder held the rules my agents must follow. Next to it was another folder
-holding the lessons they had learned. A third held reference documents. Each had
+In my personal lab I had a folder of rules my agents must follow, a second
+folder of lessons they had learned, and a third of reference documents. Each had
 its own search and its own way of being edited. Then I noticed that all three
 did the same job: they stored text, indexed it and served it back on request. I
 had built three services where one would do.
@@ -108,14 +106,25 @@ design.
 or a document. Capture is cheap on purpose. A session that just spent an hour
 finding out why a thing failed should be able to write that down in a minute,
 without asking anyone. Captured knowledge informs. It is served, ranked and
-read, and it is allowed to be wrong, because the cost of a wrong lesson is
-bounded and it can be corrected by the next capture.
+read, and it is allowed to be wrong, and the next capture can correct it.
+
+A captured lesson is data, not an instruction. A label saying so does not stop
+a model from treating retrieved text as a command, and I do not rely on the
+label. What bounds the damage of a wrong or hostile lesson is the set of
+controls that still apply if the model is fooled. The identity can only call
+the tools it was granted. Secret paths cannot be read. Two destructive actions
+are blocked by hooks. I have not tested any of this adversarially, so I treat
+the bound as a design claim, not a result.
 
 **Ratification** is how knowledge binds. A change to governance is a reviewed
-change, proposed like any other change, read by someone who did not write it,
-and approved by a person. Only then does it bind. Ratification is slow on
-purpose, for the same reason capture is fast: the cost of a wrong rule is not
-bounded, because it will be obeyed.
+change, proposed like any other change and read by an independent session,
+which means a different session or model, since there is one human operator.
+A person approves it, and the orchestrating session merges it. Merging is not
+the approval. Be plain about what holds the approval: the honour system and an
+audit record. Nothing yet binds the person's approval to the exact revision
+that merges. A stronger gate would tie the approval to that revision and
+refuse any other. So ratification is a rule, not a lock. It is slow on
+purpose, for the same reason capture is fast: a wrong rule will be obeyed.
 
 A lesson becomes a rule by being promoted through review. A session notices that
 the same caveat has now bitten three different workspaces, and it proposes
@@ -155,7 +164,7 @@ that agents can capture into, enforcement would be only as strong as the
 weakest write path into that store.
 
 So the service holds governance as typed records, and each record states how
-it is enforced: mechanised, reviewed, or honour system. I wrote about why that
+it is enforced: mechanised, reviewed, or honour system. Few are mechanised. I wrote about why that
 label has to be honest in [Honest Labels](18-honest-labels.md). The service
 serves the label together with the rule. The enforcement itself is somewhere
 else, and a rule whose label says "nothing enforces this" is telling the
@@ -165,6 +174,16 @@ This is the split the [four blocks](14-four-blocks.md) make at a larger scale.
 The knowledge service is where governance is stored and served. The corridor is
 where it bites. I described the corridor in [The Trust Plane](03-the-trust-plane.md), and the two are meant to meet at the rule: the service says what the
 rule is, the corridor decides whether this call breaks it.
+
+That meeting depends on three different things being the same revision. One is
+the canonical revision in git. Another is the index a session reads for
+grounding. The third is the version a gate actually uses to decide. When the
+platform is stale or down they can differ. As design intent, not as something
+I can claim is built, a session should refuse to act on rules it cannot confirm
+are current, and the repair path should rely on the one human operator, not on
+the component being repaired. The open question is whether the system can
+load, change and recover its own rules without trusting the component it is
+trying to control. I do not know yet.
 
 ---
 
@@ -186,7 +205,8 @@ to be rewritten without the personal part before it is captured anywhere
 broader.
 
 The service sits behind the corridor, so reading knowledge is a call like any
-other, with the same identity and the same audit trail.
+other, made under the caller's own identity and recorded in the same audit
+trail. People and agents hold separate identities and credentials.
 
 ---
 
@@ -233,7 +253,7 @@ state is an encyclopedia that cannot say what is going on right now.
 
 The meaning domain is where the two touch. It is the part of the knowledge
 service that says what a piece of platform data stands for, so that an agent
-reading a live view and a person reading a screen are reading the same
+reading a live view and a person reading a screen are meant to read the same
 definition. To be plain about status: the Data Spine is a design study and does
 not run in the lab, and the meaning domain is the least proven part of this
 whole essay.
@@ -250,7 +270,8 @@ enforcement labels. Some things are still open.
   record changed. I do not know what happens when many sessions capture at
   once and the index lags the records. A session that is told a rule was
   changed a minute ago and is served the old version is worse off than one
-  that was told nothing. I have not stress-tested this.
+  that was told nothing. I have not stress-tested this, and it is the same gap as the three
+revisions above.
 - **Scope rules for personal knowledge.** I have a rule that personal
   knowledge does not rise to wider scopes. Enforcing it is harder than stating
   it, because a lesson captured from a personal session can carry personal
@@ -268,8 +289,8 @@ enforcement labels. Some things are still open.
   come.
 
 Separating the domains did not make the content better. It made the standing
-of each item visible, and a weak lesson can no longer pass for a rule by
-sitting next to rules.
+of each item visible, so a weak lesson no longer sits unlabelled among rules.
+That helps a human reader. Whether it helps a model is untested.
 
 ---
 
@@ -285,9 +306,10 @@ What I am working toward is one service that answers every question a session
 has before it acts: what is true, what is allowed, what happened last time and
 what this data means. Each answer should arrive with its domain, its scope and
 its standing attached, so the reader never has to infer authority from tone.
-Capture stays fast and open. Ratification stays slow and signed by a person.
+Capture stays fast and open. Ratification stays slow and approved by a person.
 Enforcement stays outside, in the places that can actually stop an action.
 
-If that holds, then governance is what it was always meant to be: not a
-separate kind of thing, but knowledge a person has looked at and decided to
-stand behind.
+If that holds, governance is knowledge a person has looked at and approved,
+with the approval on record. Today that approval is a rule I follow, and the
+first thing I would harden is the binding of the approval to the revision that
+merges.

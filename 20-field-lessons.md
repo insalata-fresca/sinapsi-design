@@ -153,8 +153,9 @@ touched in between.
 Three habits came from this. First, measure the default before trusting what
 the documentation says about it. The documentation described the local program,
 and the path I was using diverged from it. Second, keep the control where I
-own it. My real controls are the agent corridor and the always-on checks that
-every call crosses regardless of what mode a session starts in. A starting mode
+own it. My real controls are the gateway, which decides which identity may call which
+tool, and the checks that block two things whatever mode a session starts in:
+forcing an overwrite of a credential and destroying a protected machine. A starting mode
 is a convenience for people, not a security boundary, and I should not have
 been asking it to be one. Third, when something regresses, measure before
 re-deriving a fix. I do not stack a fourth copy of a setting on top of three

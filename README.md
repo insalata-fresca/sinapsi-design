@@ -1,10 +1,10 @@
 # Notes from a Lab: How I Think About Agentic Software Delivery
 
 This is a collection of design essays about building and operating software
-with AI agents, written in the first person, from a **personal engineering
-lab**. It is not a product, a company, or anyone's roadmap. It is the place I
-go to answer hard questions with my hands instead of my opinions, and these
-papers are what I have concluded so far.
+with AI agents, written in the first person. These are notes from a personal
+lab run by one person. What runs, what only observes and what is only designed
+is said in each essay. Nothing here has been tested adversarially or measured
+against a baseline.
 
 ## Where to start
 
@@ -17,11 +17,17 @@ summary: **[Overview](OVERVIEW.md)** (also as [OVERVIEW.html](OVERVIEW.html)).
 Each essay is the *thinking*, not the tooling: a principle, the design
 rationale behind it, the tradeoffs, and what I am still learning. Examples are
 invented or generalised from my own lab, and none identifies a real system.
-There is a reference implementation behind much of this, the MCP servers and
-shared .NET libraries, at
-**[sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp)**: where these
-essays reason about agentic software in prose, that one reasons about it in
-code: a curated snapshot that changes when I learn something.
+
+The public code repository,
+**[sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp)**, is a curated
+snapshot of some of the tool servers. It can show typed tool contracts and input
+validation for a few adapters. It cannot show that anything is deployed, or that
+a control binds.
+
+**If you read only three:**
+[The Trust Plane](03-the-trust-plane.md) (the corridor, and what is and is not
+enforced), [Field Lessons](20-field-lessons.md) (what running it taught me), and
+[Honest Labels](18-honest-labels.md).
 
 I change my mind when the lab tells me I am wrong, so treat these as
 provisional and opinionated rather than settled.

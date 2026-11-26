@@ -2,12 +2,10 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product, not a company, and not anyone's
-roadmap. It is where I work out, with my hands, the questions I'm tired of
-having opinions about. This one arrived the first time an agent did something
-in my infrastructure that I hadn't watched it do, and I had to answer a
-question I'd never had to answer about my own systems before: **not "what
-happened," but "why did the system let it?"**
+The first time an agent did something in my infrastructure that I hadn't
+watched it do, I had to answer a question I'd never needed to answer about my
+own systems: **not "what happened," but "why did the system let it?"** I work
+this kind of thing out in a personal lab, with my own hands.
 
 I had the usual observability. Metrics said the services were healthy. Logs
 said a request came in and returned. A trace said it took two hundred
@@ -92,6 +90,13 @@ a common envelope:
 The `enforced` field is the same honesty that [Honest Labels](18-honest-labels.md)
 asks of every rule: a verdict says whether it bound or only watched.
 
+I should say where this stands. The envelope is a design I am building
+toward, and not every layer emits it today. Of the layers it lists, the
+gateway's access decision is enforced by code. The layer that classifies a
+command as read, write or secret observes and does not block. The bridge that
+would carry an approval request to a person records the request and executes
+nothing. The `enforced` field exists to say exactly that, per verdict.
+
 The envelope is the whole trick. It is **one shape for every decision**, so a
 single consumer can read the entire judging surface of the system without
 knowing which layer produced any given verdict. Not five bespoke log formats in
@@ -128,8 +133,11 @@ have no slot to thread an id through, so today they join on a content digest of
 the request, computed independently in each layer, matching *by coincidence of
 input* rather than by a shared token. It mostly works and it is exactly the kind
 of "mostly" that betrays you on the one request where two actions hash the same.
-A real correlation id, minted once and propagated, is the seam I'm still
-closing. The essay would be dishonest if it claimed otherwise.
+The honest consequence is that two identical requests can be conflated, so
+the trail cannot yet always tell two attempts apart. A per-attempt id, minted
+when the request enters and carried through every layer, is the fix, and it is
+the seam I'm still closing. The essay would be dishonest if it claimed
+otherwise.
 
 ---
 
@@ -149,17 +157,24 @@ to it" that quietly teaches everyone the decision doesn't matter. It's the
 comfortable corner where you can say the layer exists without ever standing
 behind it.
 
-So every shadow layer gets a **bake-window clock**: a date by which it must do
-one of two things: *enforce*, because the observed decisions show it's safe, or
-*narrow*, because they show it's wrong. Never "keep watching indefinitely." This
+So every shadow layer gets a **bake-window clock**: a date at which it must
+end in one of three ways. *Enforce*, because the observed decisions show it's
+safe. *Narrow*, because they show it's wrong. Or *re-ratify*: a person decides,
+on the record, to keep watching for a stated reason and a new date. What is
+not allowed is the date passing with nothing decided, which has happened to
+one of my own layers. A calendar review and a promotion criterion serve
+different purposes: the date forces a decision to be made, the criterion says
+what evidence would justify it. A date without a criterion is a deadline for
+guessing, and a criterion without a date can wait forever. This
 is the keystone from the [manifesto](00-agentic-delivery-manifesto.md)
 (*maturity is a measurement, not a milestone*) made operational for the one
 place it's easiest to let slide. The evidence sets the pace; the clock just
 stops the evidence from being ignored forever. And the decision stream is what
 makes the measurement possible: you can only "enforce with data" if the shadow
-layer was emitting data the whole time. What that earned authority *becomes* (a
+layer was emitting data the whole time. What that earned authority could *become* (a
 per-class trust that has to keep being earned and can be revoked as fast as it
-was granted) is its own subject: [Continuous Trust](13-continuous-trust.md).
+was granted) is a design, not something running, and it is its own subject:
+[Continuous Trust](13-continuous-trust.md).
 
 ---
 
@@ -175,8 +190,8 @@ other, they **drift**, and the cheaper, earlier layer answers the question
 *worse* because it has less context to answer it with.
 
 The lab finding that drove this home: I ran a coarse catastrophe-blocker in
-front of everything, in shadow, for a week: a simple pattern-matcher meant to
-stop the handful of genuinely unrecoverable actions. In that week, *every single
+front of everything, in shadow, for a stretch: a simple pattern-matcher meant to
+stop the handful of genuinely unrecoverable actions. In that stretch, *every single
 one of its alarms was a false positive.* Not most. All of them. It flagged
 innocent actions because its patterns matched a substring inside an unrelated
 name. At one point it "protected" me from cloning a perfectly ordinary
@@ -214,7 +229,7 @@ had a perfectly good policy engine deployed *beside* the live path instead of
 failing. The number that would have told me was the decision count, and it was
 zero, and I wasn't watching it.
 
-So the sharpest alarm in the whole scheme is the one on silence: *alert when the
+So the alarm I would put first is the one on silence: *alert when the
 decisions stop.* A judge that isn't being asked anything is not a judge that's
 been vindicated. It's an orphan, and the emptiness where its verdicts used to
 be is the clearest signal you'll get that something is now trusting where it
@@ -230,18 +245,21 @@ on a slide:
 
 - **The decision stream is dead weight until the one day it isn't.** Most days,
   emitting a typed verdict for every allow and deny is overhead I pay and never
-  read. The first time I could answer *why was this allowed, by what rule, on
-  whose authority* with a single query instead of a forensic reconstruction, it
-  paid for every quiet day at once. Same economics as an [audit
-  trail](03-the-trust-plane.md); sharper payoff, because a decision carries its
-  *reason*, not just its fact.
+  read. The bet is that the day I need to answer *why was this allowed, by what
+  rule, on whose authority* with a single query instead of a forensic
+  reconstruction, it pays for every quiet day at once. Same economics as an
+  [audit trail](03-the-trust-plane.md); sharper payoff, because a decision
+  carries its *reason*, not just its fact. I have not yet had that day with the
+  full chain in place.
 - **The correlation id is the hard part, and joining on a digest is a
   time bomb.** Threading one real id through every layer is unglamorous plumbing
   that nobody budgets for, so it's the first thing skipped, and the coincidence-
-  based join you reach for instead works right up until two actions collide.
+  based join you reach for instead works right up until two identical requests
+  are taken for one attempt.
 - **Shadow-forever is its own outage, delayed.** A judge with no clock isn't
-  cautious; it's abandoned. The date to enforce-or-narrow is what turns "we have
-  that layer" from a comforting sentence into a true one.
+  cautious; it's abandoned. The date to enforce, narrow or re-ratify with a
+  reason is what turns "we have that layer" from a comforting sentence into a
+  true one.
 - **Two classifiers of the same thing will always drift, and the cheap one
   loses.** I no longer defend in depth by *duplicating* a judgement; I defend in
   depth by making distinct layers answer *distinct* questions, and compiling any
@@ -252,9 +270,11 @@ on a slide:
 
 I'm building a reference implementation of these ideas as I go: a common
 decision envelope, a read-only surface that renders the live chain, a demo mode
-that shows the shape without any live system behind it. It's in-progress and not
-something I'm pointing anyone at; the thinking is ahead of the code, which is the
-right order.
+that shows the shape without any live system behind it. It is unfinished, and
+the thinking is ahead of the code. There is a curated public snapshot of some
+of the code, which shows the contracts and not a deployment. I also have no
+adversarial test of these controls yet, so "the gate says no" is, for now, a
+claim I have read in code and not one I have attacked.
 
 ---
 
@@ -270,11 +290,10 @@ unattended from one you have to babysit is whether every judgement it makes on
 its own behalf is a legible, queryable, correlated event, and whether you're
 alarmed the moment those judgements go quiet.
 
-The endgame I'm working toward is a system where *why was this allowed* is a
-single query across every layer (access, effect, human floor, parity,
-conformance), threaded by one id, resting on named rules and relationships, with
-a clock on anything still only watching and an alarm on anything that stops
-asking. Not because I'll be watching it act. Because I built it so that
-everything it decides, it decides *out loud*, and a system that decides out
-loud is one I can hand real reach and still sleep, since the record of why it
-was allowed to is already written before I ever go looking for it.
+What I'm working toward is one query that answers *why was this allowed*
+across every layer (access, effect, human floor, parity, conformance), joined
+by one per-attempt id, resting on named rules and relationships, with a date on
+every layer that still only watches and an alarm on any layer that stops being
+asked. Today part of that runs and part is design, and the labels in [Honest
+Labels](18-honest-labels.md) say which. The first piece I would finish is the
+per-attempt id, because every other join depends on it.

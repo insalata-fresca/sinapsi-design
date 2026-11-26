@@ -2,11 +2,9 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product, not a company, and not anyone's
-roadmap. It is where I check my own beliefs against what actually happens.
-This one started with a boring chore: I read my own
-operating rules from top to bottom, and for each rule I asked what would
-actually happen if someone broke it.
+One chore in my lab exposed the problem. I read my own operating rules from
+top to bottom and, for each rule, asked what would actually happen if someone
+broke it.
 
 For too many of them the honest answer was: nothing. The rule said code would
 stop you. The code did not exist, or it existed and did less than the sentence
@@ -91,12 +89,13 @@ rule.
 
 **Reviewed** means a person or an agent gate checks it before it ships. The
 discipline is to name who or what reviews. "Reviewed" with no reviewer is just
-"honour system" with better manners. If the reviewer is another agent session,
-the label says so, and says which separation holds: the session that built the
-change does not review it, and it never merges it. A reviewed rule is
-only as good as the gate's independence, so the independence is part of the
-label. This is the same separation of duties that runs through [Missions, Not
-Chats](09-missions-not-chats.md).
+"honour system" with better manners. If the reviewer is another agent session or a second model, the label says
+so. I have one human operator, so a reviewing session gives a second judgement
+and not a separately accountable owner. A reviewed rule is only as good as the
+gate's independence, so the independence is part of the label. The rule that
+the session that built a change does not merge it is itself honour system:
+nothing checks it. The same separation of duties runs through [Missions, Not
+Chats](09-missions-not-chats.md), and there too it is a written rule.
 
 **Honour system** means nothing enforces it, and the rule says so. This is the
 label people avoid, because it feels like an admission. I have come to think it
@@ -140,13 +139,29 @@ reader the practical consequence, which is that nothing mechanically stops them
 and they should act as if something did. The absence of a gate is not
 permission.
 
+Here is how that sorts out in my lab today, because the essay would be
+decoration if I only gave the scheme. The gateway decides which identity may
+call which tool, and denies reading secret paths: those are mechanised. Two
+hooks block forcing an overwrite of a credential and destroying a protected
+machine: mechanised, and that is only the mechanised part of the red floor.
+The layer that classifies what a call does and decides whether a person must be
+asked is in shadow, and so is the bridge that would carry an approval request
+out of band. The grading of work by blast radius into green, yellow and red is
+honour system, as is the rest of the red floor, the rule that code lands
+through a reviewed pull request, and the rule that a person approves a change
+to the rules, since nothing binds that approval to the exact revision that
+merges. Emitting an event after a change is mechanised where a wrapper does it
+and honour system everywhere else.
+
 The second half of the discipline is a clock. Shadow mode with no date is the
 comfortable corner where a layer can exist without anyone standing behind it. So
 a shadow layer gets a review date, and at that date there are exactly three
 outcomes: enforce, narrow, or re-ratify. Re-ratify is a real option, and it
 means a person looks at the evidence and decides, on the record, to keep
 watching for a stated reason and a new date. What is not allowed is the fourth
-outcome, which is the date passing with nothing decided. I have let that happen.
+outcome, which is the date passing with nothing decided. A calendar review and
+a promotion criterion serve different purposes: the date forces a decision to
+be made, and the criterion says what evidence would justify it. I have let that happen.
 A review date in one of my own rules lapsed unratified, and the rule kept
 describing the layer as if the question were settled. The fix was not a clever
 mechanism. It was writing down that the date had passed, who owed the decision,
@@ -259,4 +274,6 @@ This sits on the same foundation as the rest of the lab. The rules are
 governance as code, as laid out in the [manifesto](00-agentic-delivery-manifesto.md),
 and the knowledge service in [The Knowledge Service](17-the-knowledge-service.md)
 is how a session finds them at the start of the day. The labels are what make
-what it finds worth believing.
+what it finds worth believing. The next concrete step in my lab is to
+re-verify, rule by rule, every label that says mechanised, and to write the
+date and the file I read next to each.

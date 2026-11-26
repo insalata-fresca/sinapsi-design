@@ -2,8 +2,8 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-In my lab I keep asking agents to build interfaces, and I keep getting the
-same disappointment back. The screen renders. The spacing is right, the colors
+I keep asking agents to build interfaces, in my personal lab, and I keep
+getting the same disappointment back. The screen renders. The spacing is right, the colors
 are on-system, the components are the good ones. And it is not usable. The
 button I need is one click too deep; the thing I came to decide can't be
 decided without leaving the page; the empty state tells me nothing about what
@@ -237,8 +237,7 @@ Honest things, first person, from doing this rather than theorizing about it:
   is a worked example of the whole method: one cockpit whose cards each trace
   to a decision someone has to make.
 
-I'm building these ideas into a working method as I go. It's in progress and
-not something I'm pointing anyone at yet. The thinking is, correctly, ahead of
+There is a curated public snapshot of some of the code, which shows the contracts and not a deployment. The thinking is ahead of
 the tooling.
 
 ---
@@ -258,5 +257,5 @@ The endgame I'm working toward isn't "the agent designs the UI." It's a method
 where the user is modeled first and explicitly, the interface is *derived* from
 that model rather than guessed, and the judgement of whether it works is
 deliberately separated from the act of making it, so that the half of design
-that decides usability stops being the half I skip. Design the user. The
-screen follows.
+that decides usability stops being the half I skip. In practice that means I write down the user and
+the journey before I ask an agent for a screen.

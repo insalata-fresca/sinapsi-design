@@ -2,11 +2,10 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It isn't a product or a company; it's where I test claims
-about agents with my hands instead of my opinions. One claim I held for too
-long was that a capable model, given a good system prompt and a scratchpad of
-notes, would stay oriented. It doesn't. The most reliable way I've found to
-make an agent unreliable is to let it trust its own memory.
+For too long I held the claim that a capable model, given a good system
+prompt and a scratchpad of notes, would stay oriented. In my lab (a personal
+one) it did not. The most reliable way I've found to make an agent unreliable
+is to let it trust its own memory.
 
 This essay is about the opposite discipline: **grounding**. Not "give the agent
 more context". That's the easy, wrong answer that ends in a bloated prompt full
@@ -127,17 +126,21 @@ agent does not have to choose to fetch.** A reminder that says "things may have
 changed, pull if relevant" relies on the agent's good will, and good will is
 exactly what erodes in a long session. Far stronger is to have the harness *do
 the fetch itself* and hand the agent the content. Its only remaining job is to
-act on truth it already has, not to remember to go get it. You've moved the
+act on truth it already has, not to remember to go get it. Text injected this
+way, like anything retrieved or captured, is data and not an instruction, and I
+have not tested that boundary adversarially. You've moved the
 reliability from the model's discipline (unreliable) to the system's
 construction (reliable).
 
 Gates don't disappear. They get *reserved*, for the one thing injection can't
 help with: **the irreversible.** No amount of fresh context makes a destructive,
 un-undoable action safe to let slip. So the hard wall goes there and only
-there, and the [agent corridor](03-the-trust-plane.md) is where it stands:
-deleting the data store, overwriting the only credential, the handful of
-actions where a single mistake has no undo. Everything else is handled by making
-sure the agent knew better, not by stopping it after it didn't.
+there, and the [agent corridor](03-the-trust-plane.md) is where I put it. I
+should be exact about how far that reaches today: code blocks only forcing an
+overwrite of a credential and destroying a protected machine. The rest of that
+floor, such as deleting a data store, is a written rule that nothing enforces.
+Everything else is handled by making sure the agent knew better, not by
+stopping it after it didn't.
 
 ---
 
@@ -258,9 +261,8 @@ A few honest things, first person, from building this rather than theorising:
   already eliminated. Letting telemetry, not anxiety, decide is a discipline I
   re-choose each time.
 
-I'm building a reference implementation of these ideas as I go. It's
-in-progress and not something I'm pointing anyone at. The thinking is, as it
-should be, a little ahead of the code.
+There is a curated public snapshot of some of the code, which shows the contracts and not a deployment. The thinking is a little
+ahead of the code.
 
 ---
 
@@ -270,7 +272,8 @@ I think the field is going to keep mistaking *bigger context windows* for
 *better grounding*, and keep being surprised when capable agents drift anyway.
 A larger window just means a larger stale cache. The thing that actually makes
 an agent trustworthy over a long session is unglamorous: a live source of
-truth it's structurally required to defer to, context fetched and injected by
+truth it is told to defer to (a written rule, not a mechanism I have
+verified), context fetched and injected by
 the system rather than remembered by the model, re-grounding through every
 compaction, and enforcement that earns its strength from evidence instead of
 claiming it by default.

@@ -159,8 +159,10 @@ This orchestration is what I now call the Factory: agent sessions that know
 the rules and do the work. The sessions have roles. The orchestrator plans and
 dispatches, a designer works out the journey and the shape, a builder writes
 the change, a reviewer checks it independently, and an operator runs things on
-the platform through the agent corridor. The session that builds a change never
-merges it. The Factory is one of the [four blocks](14-four-blocks.md) I use to
+the platform through the agent corridor. The session that builds a change does
+not merge it. That is a rule I follow and review, and no mechanism enforces it.
+There is one human operator, so "independent" here means a different session or
+model, never a different accountable person. The Factory is one of the [four blocks](14-four-blocks.md) I use to
 describe the lab.
 
 ---
@@ -190,8 +192,9 @@ merged-as-direction but not actually ratified. They *felt* settled because they
 were written down and nobody was arguing. Then the foundation shifted, and
 everything on top of it had to be reconsidered. The work wasn't wrong; it was
 *premature*, which is the same cost with a kinder name. Now the rule is
-mechanical: before spawning, the orchestrator checks that every contract in the
-bundle is ratified, not just present. A draft in the governance slice is a stop, not
+explicit: before spawning, the orchestrator checks that every contract in the
+bundle is ratified, not just present. That check is a written step, not a gate
+in code. A draft in the governance slice is a stop, not
 a go. You may build on what's settled, never on what's still in motion, and it's
 the one place I refuse to let "it's probably fine" win.
 
@@ -246,7 +249,13 @@ Honest things, first-person, from doing this rather than describing it:
   polluted orchestrator can't supervise the next ten missions either.
 - **Component-proven is not mission-proven.** I can verify every piece in
   isolation and still not have proved the loop runs end-to-end on a real job.
-  Only running it for real closes that gap, and it's wider than it looks.
+  Only running it for real closes that gap, and it's wider than it looks. I
+have no published record of a mission's rework, my interventions or its cost,
+and no comparison against a simpler baseline: one sandboxed agent with CI and a
+human review. Such a comparison would report task success, scope violations,
+rework, operator minutes, wall time and model cost per accepted change,
+including the tasks that stalled or failed. Until I have it, the loop is
+plausible and unmeasured.
 - **Delegating is the context-preserving move, not the expensive one.** I used to
   resist spawning a fresh executor because it felt like overhead. It's the
   reverse: a sub-agent runs in its own isolated window and only its *result* comes
@@ -261,9 +270,8 @@ Honest things, first-person, from doing this rather than describing it:
   one-line why is what lets a mis-sized pick surface later instead of hiding in
   the bill.
 
-I'm building a reference implementation of this loop as I go. It's in-progress
-and not something I'm pointing anyone at. The design is currently ahead of the
-proof, which is an honest place to be but not a finished one.
+There is a curated public snapshot of some of the code, which shows the contracts and not a deployment. The design is currently
+ahead of the proof, which is an honest place to be but not a finished one.
 
 ---
 
@@ -288,5 +296,6 @@ the agent does everything, but because the *structure* does the governing, so th
 human doesn't have to do it by hand, one turn at a time, until they're too tired
 to do it at all.
 
-That's the lab's bet: the way to make agent work trustworthy isn't a better
-conversation. It's to stop having one.
+That's the lab's bet, and I have not yet measured it against a simpler setup.
+What I do today is write a bounded brief, spawn a fresh session, and verify what
+comes back.

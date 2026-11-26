@@ -97,12 +97,13 @@ leads directly to the one rule that holds the whole design together.
 
 ## "If it wasn't emitted, it didn't happen"
 
-This is the load-bearing sentence in my lab, and I mean it almost literally.
-From the document's point of view, **a change that emitted no event did not
-occur.** The materialiser won't show it, the next reader won't see it, and,
-the part that turns a slogan into a discipline, *I* will treat it as not
-having happened and go fix the emission, because the alternative is to
-reintroduce the exact drift I was trying to kill.
+This is a working rule in my lab, not a guarantee, and the slogan is only
+true from the document's point of view. **A change that emitted no event does
+not appear in the generated docs.** The materialiser won't show it and the
+next reader won't see it. The change itself still happened. What turns the
+slogan into a discipline is that I treat the missing event as a defect, go
+back and fix the emission, and do not patch the prose, because the
+alternative is to reintroduce the exact drift I was trying to kill.
 
 It sounds harsh. It is, deliberately. It converts "remember to update the
 doc", a soft, forgettable, second thing, into "remember to emit the event,"
@@ -120,10 +121,10 @@ files, scheduled jobs, trust stores) and emits a delta when reality shifts
 under it, no matter who moved it; a change typed by hand at 2 a.m. still lands
 on the log, because the observer saw the file change.
 
-Between the two, the log converges on completeness from both directions: what
-the tools *did*, and what the system *is*. "If it wasn't emitted, it didn't
-happen" is the aim: to leave no path to a real change that
-doesn't cross the log. I should be exact about how far that goes. Where the
+Between the two, the log should converge on completeness from both
+directions: what the tools *did*, and what the system *is*. The aim is to
+leave no path to a real change that doesn't cross the log. I should be exact
+about how far that goes. Where the
 active producers and the observer are code, emission is enforced by code. Where
 it is only a rule that I or an agent must publish an event after a change, it is
 on the honour system: nothing checks that the event was sent, only that the
@@ -188,6 +189,11 @@ shipped it" claim. These can't be fully machine-generated; they're assertions
 a person is making about the world. But they *can* be checked, and the check
 is the most satisfying part of the whole design.
 
+First, what it is. The detector is an advisory check that looks for a known
+set of claim patterns and a matching event. It does not prove a claim true. A
+matching start event does not prove the thing is alive now, only that it once
+started. And it cannot find facts nobody registered.
+
 The idea: when a human writes a claim of fact into a document, *"the migration
 job is live in staging,"* *"change #412 is merged,"* *"a snapshot was taken
 before the cutover"*, a detector parses it and asks the log one question:
@@ -195,9 +201,9 @@ before the cutover"*, a detector parses it and asks the log one question:
 matching "job started" event; a "merged" claim, a matching merge event; a
 "snapshot taken" claim, a matching snapshot event.
 
-If the backing event exists, the detector stays silent: the claim is
-corroborated, nothing to
-say. If it *doesn't* exist within a grace window, the detector files the claim
+If the backing event exists, the detector stays silent. That means only that
+an event of the right kind was found, not that the claim is true now: there is
+nothing to say. If it *doesn't* exist within a grace window, the detector files the claim
 to a drift log, plainly:
 
 ```
@@ -262,7 +268,7 @@ A few honest things, from building this rather than admiring it:
   renderer is an afternoon. *Believing* "if it wasn't emitted, it didn't
   happen" and going back to fix an emission instead of patching the doc
   "this once" is a habit I'm still building. Every "just this once" is a
-  hole in the source of truth.
+  hole in the log.
 - **Completeness is everything and it's invisible.** A log with 95% of
   changes feels identical to a complete one, until the missing 5% is the
   thing you needed. The observer daemon earns its keep precisely on the
@@ -309,7 +315,6 @@ document can't lie, the log can't quietly omit, and the only thing left that
 can be wrong is the human commentary, exactly as it should be, because that
 part was always opinion, and it's labelled as such.
 
-The goal is simple to state and hard to earn: a reader who can open any
-document and know, sentence by sentence, which words are *computed from what
-happened* and which are *claimed by a person*, and never again have to guess
-which kind of wrong they're looking at.
+The next concrete step is the reconciliation loop above, run against one
+class of document first, with its misses written down. Until it exists, the
+generated regions are only as complete as the events that reach the log.

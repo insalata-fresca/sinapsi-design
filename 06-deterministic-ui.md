@@ -263,8 +263,8 @@ A few honest things, first-person, from building this rather than theorising:
   change warrants it.
   The loop earns the *coverage*, not the right to skip the reviewer.
 
-I'm building a reference implementation as I go. It's in-progress and not something
-I'm pointing anyone at. The thinking is, correctly, ahead of the code.
+There is a curated public snapshot of some of the code, which shows the contracts and not a deployment. The thinking is ahead of
+the code.
 
 ---
 
@@ -288,4 +288,4 @@ I can delegate. Intent, I cannot, and shouldn't want to.
 That's the line I keep drawing: **let the agent be faithful, never let it be the
 author.** The spec is mine, the design canon is mine; conformance to them is the machine's
 job. Once that boundary is clean, deterministic UI stops being an oxymoron and
-becomes the only kind worth building.
+becomes something I can measure with a coverage number.

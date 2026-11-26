@@ -2,10 +2,10 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product, not a company, and not anyone's
-roadmap. This essay is different from most of the others in one respect, and I
-want to say so before anything else: **it is a design study.** The data
-platform I describe here does not run in my lab. I have reasoned about it,
+Ask three systems whether a library loan is overdue and you can get three
+answers. This essay, from my personal lab, is different from most of the others
+in one respect, and I want to say so before anything else: **it is a design
+study.** The data platform I describe here does not run in my lab. I have reasoned about it,
 drawn it, and argued with it on paper. I have not built it, and parts of it I
 cannot yet defend with measurements. Read it as architectural thinking under
 validation, not as a report from a running system.
@@ -37,12 +37,13 @@ count of connections is the number of producers times the number of consumers,
 and every one of them is a small piece of code with its own failure modes, its
 own schedule and its own idea of what a field means.
 
-The arithmetic is the whole argument for a backbone. In this design every
-producer would publish its facts once to one shared spine, and every consumer
-would read from that spine, so the connections become producers plus consumers.
-A new consumer would add one connection, not one per source. A new producer
-would be visible to everyone who is allowed to see it, without anyone writing
-glue.
+The arithmetic is the argument for a backbone, with a limit. In this design
+every producer would publish its facts once to one shared spine, and every
+consumer would read from that spine. That would turn the count of *transport*
+integrations from producers times consumers into producers plus consumers. It
+would not remove the other work. Consumers can still need different joins,
+different meanings and different contracts, and that work stays with whoever
+owns the meaning, as a later section describes.
 
 I call that backbone the Data Spine. It is not one product or one box. It is
 meant as the container for three planes that I describe below, and the name is
@@ -110,8 +111,11 @@ the overdue loans and reads the answer instead of rebuilding it.
 
 Beside that would sit an analytical plane. Its relationship to the streams is
 the second half of the pattern. Streams would land in the analytical plane as
-tables, continuously, so the two stay in sync by construction rather than by a
-nightly copy that someone has to remember to check. The same facts feed both.
+tables, continuously, so both sides start from the same input and not from a
+nightly copy that someone has to remember to check. Sharing input does not
+make the two sides agree. They would need an explicit contract: how far the
+analytical side may lag the streaming side, how the two are reconciled, and how
+a backfill is run when one of them is wrong. I have not defined those numbers.
 
 That gives three kinds of question, and each would have a natural home.
 
@@ -147,11 +151,31 @@ why this is a separate door.
 Analytics would run queries at scale against the analytical plane. It wants to
 scan a great deal of history cheaply, and it does not mind waiting a little.
 
-Four doors, one set of facts. The point of keeping them as doors to the same
-spine, rather than four separate systems, is that "overdue" would mean one
-thing everywhere.
+Four ways in, one set of published facts. The aim of keeping them tied to the
+same spine, rather than four separate systems, is that readers start from the
+same input. Whether "overdue" then means one thing everywhere is a question
+about meaning, and the next section takes it up.
 
 ---
+
+## Who owns the meaning of "overdue"
+
+Shared facts do not settle shared definitions. The loans domain publishes a loan
+and a due date. The lending desk says a loan is overdue the day after the due
+date. A children's reading programme, run by a different application, gives a
+grace period of two weeks and never wants those loans flagged earlier. Both are
+legitimate, and both use the word.
+
+In this design the domain that owns the loan facts does not own every rule built
+on them. The rule is owned by the application whose behaviour it drives, and it
+is published as a named, versioned definition, say `overdue.desk` and
+`overdue.reading-programme`, each with an owner and a contract. A view that
+serves one never silently replaces the other, because a change to either is a
+change to its own version. Nobody forces the two to converge. A reader chooses a
+definition by name, and a reviewer can see which one it chose.
+
+What I cannot say is whether people would keep to this. A single "overdue" is
+tempting, and the quiet override is how it would creep in.
 
 ## Why agents need their own door
 
@@ -205,9 +229,11 @@ is a declared cache rather than a hidden second source of truth. A shared view
 also becomes a contract. If its shape changes, every reader is affected, so the
 views need versions and a period in which old and new both exist.
 
-History would land in the analytical plane in minutes, not seconds. For questions
-about years, that is fine. For a question that wants the last ten seconds,
-it is the wrong door, and the live view is the right one. Retention and replay
+History would land in the analytical plane with some lag, and the target for
+that lag is a number I would have to set from measurement, not assume. For
+questions about years, a modest lag is fine. For a question that wants the last
+ten seconds, the analytical plane is the wrong place, and the live view is the
+right one. Retention and replay
 are their own design problem: how long events stay on the spine, what it takes
 to rebuild a view from them, and what happens to a view when its rules change.
 
@@ -234,6 +260,13 @@ follows is what I have not proven.
 - **How long history stays replayable.** Replay is only as good as what was
   kept. Keeping everything is expensive and keeping little makes rebuilds
   impossible.
+- **No comparison against a smaller design.** I have not compared this design
+  with something simpler, for example an application-owned database fed by an
+  outbox, or a periodically refreshed view. Such a comparison would have to
+  measure late and duplicate events, what a rule change and a rebuild cost,
+  freshness, recovery time and operating cost. It would also have to name which
+  workload would justify streaming and shared materialisation at all. Until
+  then the smaller design may be the better one, and I do not know.
 - **The meaning layer.** I believe agents need it. I have not shown that it
   makes them more accurate, and I would not claim it until I can compare the
   same questions with and without it.
@@ -253,9 +286,9 @@ that side of it: what an application becomes when the data is not its job.
 
 The Data Spine sits inside the platform block of the map I draw in
 [Four Blocks](14-four-blocks.md), served through the same corridor as
-everything else an agent touches. It would be one more place where a fact
-lives once, and where an answer to "what is true now" has a single address.
+everything else an agent touches. It would be one more place where a fact is
+published once, with a named owner.
 
 The next step is not more drawing. It is to take one small domain, publish its
-silver, keep one view current, and measure what the costs in this essay
-actually amount to. Until then I will keep the claims as small as the evidence.
+silver, keep one view current, run it beside a smaller baseline, and measure
+what the costs in this essay actually amount to.

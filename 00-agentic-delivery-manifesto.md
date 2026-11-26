@@ -2,43 +2,51 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product, not a company, and not anyone's
-roadmap. It is the place I go to answer one question with my hands instead
-of my opinions: **what does it actually take to let an agent build and
-operate software, and not regret it?**
+The first time an agent's work touched something I could not cleanly undo, I
+realised my entire safety story had been *me watching the screen*. Watching
+does not scale. The question I now work on in my lab, with my hands instead of
+my opinions, is **what has to be true so I can stop watching, and not regret
+it?**
 
-Most of what I read about letting agents write software stops at the demo,
-an agent writes a function, opens a pull request, the crowd claps. That's the
-easy 20 minutes. The hard part starts the first time the agent's work touches
-something you cannot cleanly undo, and you realise your entire safety story
-was *a human watching the screen*. Watching does not scale. The interesting
-engineering is everything that has to be true so you can stop watching and
-still sleep.
+Most of what I read about letting agents write software stops at the demo: an
+agent writes a function, opens a pull request, the crowd claps. That's the
+easy 20 minutes. The interesting engineering is everything that comes after.
 
 This is how I've come to think about that. It is opinionated and it is
 provisional. I change my mind when the lab tells me I'm wrong.
 
 ---
 
-## The two axes
+## Autonomy, reach and accountability
 
-I model an agentic delivery system on two axes, not one.
+Three things get blurred together here, and I try to keep them apart.
 
-The first is **autonomy**: how much the agent decides and does without a
-human in the loop. Suggesting a diff is low autonomy. Merging, deploying,
-and rolling back on its own is high.
+**Autonomy** is how much the agent decides and does without a human in the
+loop. Suggesting a diff is low autonomy. Merging, deploying, and rolling back
+on its own is high.
 
-The second is **reach and accountability**: how far the agent's actions
-extend into systems that matter, and, inseparably, how completely each
-action is attributable, reviewable, and reversible. I deliberately bind
-reach and accountability into one axis, because reach you can't account for
-isn't capability, it's exposure.
+**Reach** is what an action can touch: which systems, which data, how many
+people, how far the effect travels once it has happened.
 
-The trap is treating these as independent dials. They are not. They have to
-move together, and the relationship is **non-linear**: small increases in
-autonomy demand disproportionately more accountability infrastructure,
-because the blast radius of an autonomous mistake compounds faster than the
-autonomy that caused it.
+**Accountability** is how completely each action is attributable, reviewable,
+and reversible.
+
+They are separate. An agent can draft unattended all day with almost no reach.
+A carefully reviewed action can still have a very large blast radius. So I do
+not read autonomy off a stage number or off how many approvals sit in front of
+an action. I ask what the action can *do*, and which *controls* sit between the
+action and that effect.
+
+For the plot below I fold reach and the controls that answer it into one axis,
+because reach you can't account for isn't capability, it's exposure. Read the
+horizontal axis as "reach, together with the controls that match it", not as a
+single measured quantity.
+
+The trap is treating autonomy and those controls as independent dials. They
+have to move together, and the relationship is **non-linear**: small increases
+in autonomy demand disproportionately more control infrastructure, because the
+blast radius of an autonomous mistake compounds faster than the autonomy that
+caused it.
 
 ```
  autonomy
@@ -77,7 +85,9 @@ means building accountability ahead of autonomy, not after.
 Climbing the diagonal isn't smooth. It happens in **stages**, discrete
 steps, each with its own character, its own dominant risk, and its own
 thing-that-must-be-true before you earn the next one. They are not evenly
-spaced; the complexity of each stage grows faster than the one before.
+spaced; the complexity of each stage grows faster than the one before. The
+stage number is a convenient label. What decides how much control a given
+action needs is its effect, which the stage only usually predicts.
 
 A sketch of how I stage it:
 
@@ -94,32 +104,45 @@ reach & accountability →
       │ + drafts  │           │           │           │            │
       └───────────┴───────────┴═══════════┴───────────┴────────────┘
                               ▲
-                    THE INFLECTION:
-                    first deploy, irreversibility enters the system
+                    THE INFLECTION (usually here):
+                    the first effect that leaves the reversible surface
 ```
 
 - **S0: comprehension and drafting.** The agent reads the codebase and
-  proposes. Nothing it does is hard to undo. Risk is almost entirely
-  *wasted human attention*, not damage.
-- **S1: proposing change.** It opens pull requests. Still reversible: a PR
-  is the most reviewable, most undoable artifact there is. Review is cheap
-  and total.
+  proposes. Nothing it writes is hard to undo. A read is not free of effect,
+  though: it can disclose information, so what the agent may read is a
+  control of its own. Risk is mostly *wasted human attention*, plus
+  disclosure.
+- **S1: proposing change.** It opens pull requests. The pull request is the
+  most reviewable, most undoable artifact there is, but opening one can also
+  trigger automation (builds, previews, notifications). The effect is
+  reversible only if I know what that automation does.
 - **S2: landing change.** It merges to the main line. Now it affects other
-  people's work, but a revert is still one commit away.
-- **S3: release.** It deploys to production. **This is the inflection.**
+  people's work, but a revert is usually one commit away, unless something
+  downstream acts on the merge before anyone reverts it.
+- **S3: release.** It deploys to production. **This is where the effects
+  change character.**
 - **S4: operating.** It runs the fleet: scales, patches, responds to
   incidents, heals. Reach is now continuous and ambient.
 
 The thing I want to mark, because everything in the next two sections hangs
-off it, is the **=== line at S3**. The first deploy is where
-*irreversibility enters the system*. Before it, your worst case is "revert
-and apologise." After it, a bad action can have already charged a customer,
-dropped a table, sent an email, or paged a region. The undo is no longer
-free, and sometimes there is no undo at all.
+off it, is the **=== line at S3**. At the first deploy, effects usually stop
+being reversible by default. Before it, your worst case is "revert and
+apologise." After it, a bad action can have already charged a customer,
+dropped a table, sent an email, or paged a region. The undo is no longer free,
+and sometimes there is no undo at all.
 
-That single transition is why I don't believe in one governance model for
-the whole journey. **The thing that keeps you safe in S0–S2 is the wrong
-thing for S3–S4, and vice versa.**
+I place the line at S3 because that is where it usually falls, not because
+the stage number causes it. A deployment can be reversible under stated
+conditions: a flag that turns it off, a rollback I have actually exercised, a
+change that is idempotent. Then it behaves like S2. A merge that triggers an
+unreviewed release behaves like S3. So the test at each stage is the same
+two questions: what can this action change that I cannot cheaply put back, and
+which control stands between the action and that change?
+
+That is why I don't believe in one governance model for the whole journey.
+**What keeps you safe where effects are reversible is the wrong thing where
+they are not, and vice versa.**
 
 ---
 
@@ -139,7 +162,7 @@ human who rubber-stamps is worse than no human at all (you've added latency
 and removed nobody's mistakes). So governance must *migrate* from human
 judgement to **system-enforced invariants** as autonomy and reach grow. The
 gate doesn't disappear; it changes substrate, from a person to a property
-the system guarantees by construction.
+the system is meant to provide by construction, as far as I have built it.
 
 **Rule 2: Progression is earned by evidence, not scheduled by date.** This
 is the rule I violate most often and regret most often. The temptation is to
@@ -216,15 +239,16 @@ throw the rest away:
 > thing you're actually protecting, because it is.**
 
 This is also why the S3 inflection matters so much. Up to the first deploy,
-*the surface itself is reversible*: git gives you undo for free, so review
-and scope do most of the work and governance can lean on the human. At and
-beyond S3, reversibility stops being free; you now have to *engineer* it:
+*the surface itself is usually reversible*: git gives you undo for free, so
+review and scope do most of the work and governance can lean on the human. At
+and beyond S3, reversibility stops being free; you now have to *engineer* it,
+and state the conditions under which it holds:
 feature flags, staged rollouts, fast rollback, idempotent operations, blue/
 green, and that engineered reversibility is the thing that lets autonomy
 keep climbing. The migration from human-gated to system-gated governance
 isn't a philosophy choice. It's forced by the geometry: past the inflection,
 the only way to keep both axes climbing together is to make reversibility,
-review, and scope properties the *system* guarantees, not chores the human
+review, and scope properties the *system* is meant to provide, not chores the human
 performs.
 
 ---
@@ -234,9 +258,12 @@ performs.
 A few honest things, first-person, from actually building this rather than
 theorising about it:
 
-- **The model was never the hard part.** Building the reversible surface
-  underneath it is. Most of my time goes into making actions undoable and
-  changes legible, not into prompting. The agent is the cheap component.
+- **On the tasks in my lab, most of my effort went into the surface under the
+  model, not the model.** Making actions undoable and changes legible took far
+  more of my time than prompting did. That is a report of where I spent effort,
+  not a claim that the model is solved. Model and context failures are real,
+  and part of why the structure exists is that the model will sometimes be
+  wrong.
 - **Alert fatigue is real and it arrives fast.** My first instinct was to
   prompt on everything. Within a day I was approving without reading. I had
   built a system that *felt* careful and *was* careless. Pulling gates off
@@ -266,7 +293,11 @@ theorising about it:
   audited. **Yellow**, anything stateful or wide, asks a person. **Red** is a
   short, *memorable* floor that is never autonomous and that no framing ("it's
   urgent," "you said go ahead earlier," "it's only a read") ever waives. If I
-  can't place an action in green with confidence, it is yellow. Governance that
+  can't place an action in green with confidence, it is yellow. Be exact about
+  how these bind. The green and yellow grading is a judgement I wrote down, an
+  honour-system rule: no code checks my placement. Only part of the red floor
+  is enforced by code (hooks that block forcing an overwrite of a credential
+  and destroying a protected machine); the rest of it is also honour system. Governance that
   doesn't fit in working memory degrades into fear. Where these three tiers sit
   among the parts of the system is mapped in [Four Blocks](14-four-blocks.md).
 - **An agent must not be its own gate.** The tempting shortcut is to have the
@@ -275,11 +306,17 @@ theorising about it:
   same judgement running twice and calling the echo a verdict. Real independence
   has to come from a *different mechanism*: a deterministic check, or a panel of
   genuinely diverse models. Especially for anything touching the trust surface,
-  the builder does not get to be the reviewer.
+  the builder does not get to be the reviewer. I am the only human operator, so
+  "independent" here means a different session or a different model, never a
+  different accountable person, and that the builder does not merge its own
+  change is a rule, not something code enforces.
 
-I'm building a reference implementation of these ideas as I go. It's
-in-progress and not something I'm pointing anyone at yet. The thinking is
-ahead of the code, which is the right order.
+I'm building a reference implementation of these ideas as I go. There is a
+curated public snapshot of some of the code, which shows the contracts and not
+a deployment. I have not published a mission record (rework, interventions,
+cost), and I have not run an adversarial test of the controls, a
+prompt-injection test, or a comparison against a simpler baseline. The thinking
+is ahead of the evidence.
 
 ---
 
@@ -303,5 +340,6 @@ or genuinely out of scope*, and trusts the rest, because the rest runs on a
 surface built to make trust rational.
 
 That's the lab's question, restated as a goal. I don't know exactly how far
-up the diagonal it goes. I'm fairly sure the only way to find out is to
-build it and watch, and to let the evidence set the pace, not the calendar.
+up the diagonal it goes. What I still owe is a mission record and an
+adversarial test of the gateway, so that the next stage is decided on
+measurements and not on my confidence.

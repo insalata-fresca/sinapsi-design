@@ -2,13 +2,10 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product, not a company, and not anyone's
-roadmap. It is where I try ideas with my own hands before I let myself hold
-opinions about them. This one started with a pleasant surprise and an
-unpleasant afternoon. The surprise: an agent session built me a working
-application in the time it takes to drink a coffee. The afternoon: I opened the
-code and found that it had quietly built a small private platform inside
-itself.
+An agent session built me a working application in the time it takes to drink
+a coffee. The unpleasant part came that afternoon, when I opened the code (in my
+personal lab) and found that it had quietly built a small private platform
+inside itself.
 
 It had its own way of knowing who the user was. It had a credential pasted
 into a config file. It had copied a table out of another system so that it
@@ -76,8 +73,9 @@ problem. Everything else is borrowed from the platform on purpose:
 - Secrets are fetched at the moment of use from where they are kept, and never
   appear in the application's repository or its config.
 - Every action an agent takes through the application crosses the same
-  gateway as any other agent call, so the access decision and the audit record
-  exist without the application writing them.
+  gateway as any other agent call. The gateway's decision on which identity may
+  call which tool is enforced there, so the application does not have to write
+  it.
 - Data comes from a shared place that owns it, not from a copy.
 
 The test I use is a deletion test. If I removed the application tomorrow, what
@@ -111,14 +109,19 @@ Agents should use an application only through those tools, and the tools should
 cross the [agent corridor](10-the-tool-plane.md) like every other agent call.
 That gives each call the three questions the corridor always asks. May this
 identity call this tool? What does this call do: read, write or touch a
-secret? Must a person be asked first? The application does not implement
-those questions. It declares what each tool does, and the corridor does the
-rest. The [trust plane](03-the-trust-plane.md) essay describes why I want that
+secret? Must a person be asked first? The first question is enforced by code
+today. The other two are answered by a layer that currently runs in shadow,
+apart from the secret-path denial and two hook blocks: it
+records what it would have decided and blocks nothing. The application does not
+implement any of them. It declares what each tool does, and the corridor
+applies that. The [trust plane](03-the-trust-plane.md) essay describes why I want that
 answered in one place and not once per application.
 
 An agent should not scrape the screen, call a private endpoint or open the
 application's database. Each would be a side door. The tool face exists so
 that an agent has a sanctioned way in that is as convenient as the shortcuts.
+Choosing that path is a rule I hold myself to, not something that stops a
+session from taking another.
 
 If an application has two faces, there is a risk that they disagree. The screen
 shows one number and the tool returns another. The cockpit says a task is done
@@ -127,23 +130,30 @@ logic and the pair can still be wrong, because a person reads one and an
 agent reads the other and they then make decisions on different facts.
 
 So I treat **same answer for a person and for an agent** as a design
-requirement, not as a hope. The way I enforce it is a same-answer check.
-It takes a question the application can answer, asks it through the screen's
-data path and through the tool, and compares the results. If they differ, that
-is a defect in the application, reported like any other failing test.
+requirement, not as a hope, and I test it with a same-answer check. It is
+narrow on purpose. It takes a question the check has been wired for, asks it
+through the screen's data path and through the tool, and compares the results.
+The two callers hold equivalent permissions, because a difference caused by
+redaction or scope can be correct: access control and consistency are different
+properties. The answers must come from the same data version or within a stated
+freshness window, and structured results are compared after normalisation, so
+formatting does not count as a difference. A real difference is a defect,
+reported like any other failing test.
 
-Both faces read from the same source and share the same logic, so the check
+The check runs on demand. It measures agreement on the covered set, nothing
+more. Both faces read from the same source and share the same logic, so it
 mostly catches a field or rule added to one face and forgotten on the other. It
-cannot prove the answer is *right*. It proves the two faces agree, a weaker and
-still valuable claim.
+cannot prove the answer is *right*. It shows the two faces agree on those
+questions, a weaker and still useful claim.
 
 The [control room](19-the-control-room.md) is the application I use to try this.
 Its screen shows a person what needs a decision, what work is running and how
-the parts connect. Agents ask the same questions through the same door and a
-same-answer check compares what the cockpit shows with what an agent
-receives. If a status ever looks different in the two places, the likely cause
-is two code paths where there should be one, and the check is what would show
-it.
+the parts connect. People and agents hold separate identities and credentials
+and reach the same services through the one gateway, and an agent never borrows
+a person's credential. The same-answer check compares what the cockpit shows
+with what an agent receives for the questions it has been wired for. If a
+status ever looks different in the two places, the likely cause is two code
+paths where there should be one, and the check is what would show it.
 
 ---
 
@@ -160,11 +170,12 @@ Spine](16-the-data-spine.md) is a design study. It does not run in my lab. What
 follows is how I think a thin application should consume it if it existed, and
 it is open to being wrong.
 
-The idea is that data is published once, kept current by key, and served. A thin
-application then has two honest ways to get what it needs. If it wants to look
-something up or show it, it reads a **shared live view**, over SQL or REST,
-that someone else owns and keeps current. If it must react when something
-changes, it subscribes to an **event stream** and handles each event. In both
+The idea is that data would be published once, kept current by key, and served.
+A thin application would then have two honest ways to get what it needs. If it
+wants to look something up or show it, it would read a **shared live view**,
+over SQL or REST, that someone else owns and keeps current. If it must react
+when something changes, it would subscribe to an **event stream** and handle
+each event. In both
 cases the application does not run its own ingestion. It does not decide how
 raw data becomes something usable. A data domain did that once and owns it.
 
@@ -217,9 +228,10 @@ The loop I use has four steps. A person and a designer session work out the
 need to make. The builder then makes a **request to the platform** for what the
 journey needs: an identity, a view, a topic, a tool declaration. The platform
 either already has it or the request becomes its own small piece of platform
-work. Then the builder writes the **thin application** on top. Finally an
-**independent review** reads the result. The session that built the change never
-merges it.
+work. Then the builder writes the **thin application** on top. Finally a
+**separate review session** reads the result. The session that built the change
+is not meant to merge it; that is a written rule, not something code enforces,
+and there is one human operator behind every session.
 
 What makes this fast is that the builder is no longer deciding how to do
 identity, secrets or audit. Those are already answered, so the application
@@ -259,8 +271,9 @@ Some things I can state as observed, and some I cannot.
   the same view, or how often a hot path will need a cache that quietly
   becomes a copy again.
 
-I have a working reference for the control room and its same-answer check. The
-shared-data side of this essay is still on paper.
+I have a working reference for the control room and its same-answer check, and
+a curated public snapshot of some of the code shows the contracts and not a
+deployment. The shared-data side of this essay is still on paper.
 
 ---
 
@@ -273,12 +286,11 @@ log. Those costs are not visible when the application is created. They arrive
 when something has to be rotated, corrected, audited or turned off.
 
 The answer I am working toward is applications that are thin on purpose. They
-borrow identity, secrets, audit and data from the platform. They keep their
-own logic. They present two faces, a screen and a set of tools, and a check
-proves that both give the same answer. The corridor means an agent reaches an
-application only through the tools, and the person who asks an assistant gets
-the same reply as the person who opens the screen.
+borrow identity, secrets, audit and, if the design study ever runs, data from
+the platform. They keep their own logic. They present two faces, a screen and a
+set of tools, and an on-demand check compares the two on the questions it
+covers.
 
-That makes building cheap in the way that matters. The builder spends its effort
-on the part that belongs to this application and nowhere else, and everything
-that belongs to the platform stays in one place, decided once.
+The next concrete step is to run that check on more of the control room's
+questions, and to run a review of a few applications against the three-item
+checklist: no private credential, no private copy, no side door.

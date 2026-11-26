@@ -2,10 +2,8 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It's where I test the claims I'd otherwise just have
-opinions about. One of those claims is this: most "secure" agent systems
-are secure right up until you look at how a credential actually arrives.
-Then you find a person. A person who pastes a token into a config file, or
+Look at how a credential actually arrives in most "secure" agent systems
+and you find a person. I looked at it in my own lab, a personal one. A person who pastes a token into a config file, or
 sets an environment variable in a CI panel, or bakes a key into an image
 "just for now." That person is the whole security model, and nobody put
 them on the architecture diagram.
@@ -102,7 +100,8 @@ is never written into config, committed to a repo, or baked into the image.
 The image and the config are inert: they describe *how to ask for* the
 secret, not the secret itself.
 
-Three hard rules, each the negation of a common shortcut:
+Three hard rules, each the negation of a common shortcut. They are my
+practice and design, and I have not audited every path for a breach of them:
 
 - **Never pasted.** No human types or copies a secret into a config, an
   environment panel, or a deploy step. The moment a human handles it, all
@@ -266,7 +265,9 @@ was never granted anything there. The same shape solves the sibling problem of
 scoping a *read*: when a search tool has no argument to pin it to a safe corpus,
 you don't add a rule it can't enforce: you give the agent an index that
 *contains only the safe data*, so a query for anything else returns nothing
-because the rows simply aren't there. The corpus is the boundary.
+because the rows simply aren't there. The corpus is the boundary. Text that comes
+back from such a corpus, or that a session captures, is data and not an
+instruction, and I have not tested that boundary adversarially.
 
 The same mechanism scopes knowledge. Personal knowledge, the private data
 about one person, is held by the knowledge service under that person's
@@ -281,7 +282,8 @@ in the hope that the argument you didn't check happens to be safe, is not a
 limit. It's a story you're telling yourself about one. Two independent layers in
 the right order is the durable version: the identity bounds *where* the agent can
 reach, and the relationship engine bounds *what* it may do once there; neither
-is a string the agent could talk its way past.
+is a string the agent could talk its way past, though I have not attacked either
+layer to find out.
 
 ---
 
@@ -346,8 +348,9 @@ I wish I'd had from the start.
   the hole everything leaks through.
 
 I'm building a reference implementation of these ideas as I go. It's
-in-progress and deliberately not pointed at anything real. The point is to
-get the principles right where the stakes are low.
+in-progress. There is a curated public snapshot of some of the code, which
+shows the contracts and not a deployment. The point is to get the principles
+right where the stakes are low.
 
 ---
 
@@ -366,6 +369,7 @@ The endgame I'm working toward is a system where I set *relationships and
 intent* (this agent acts for me, this role may use these tools) and then step
 out of the credential path completely. No paste, no shared secret, no
 hand-edited allowlist. The machines mint, fetch, authenticate, and authorize
-among themselves, and every move is an event I can read after the fact.
-That's the only agent fleet I'd trust to run while I sleep: not because I'm
-watching it, but because I designed it so I don't have to.
+among themselves, and the moves leave events I can read after the fact. Emitting
+those events is a rule, and where no wrapper does it, nothing checks that it
+happened. People and agents hold separate identities and credentials, and an
+agent never borrows a person's.

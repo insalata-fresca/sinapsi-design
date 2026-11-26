@@ -2,17 +2,17 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product, not a company and not anyone's
-roadmap. It is where I check my own beliefs against what actually happens.
-This one came from a plain annoyance. I had agents
-doing real work, and I could not tell, from wherever I happened to be, what
-they were doing or what they were waiting for.
+I could not tell, from wherever I happened to be, what my agents were doing or
+what they were waiting for. That plain annoyance, in my personal lab, is where
+this essay starts.
 
-The claim of this essay is short. A fleet of agents is only useful if one
-person can see what it is doing and answer yes or no from wherever they are.
-Chat threads do not give you that. The answer that held up in my lab is one
-cockpit for the person, one door for the agents, and one source of truth
-behind both.
+The claim is short. A fleet of agents is only useful if one person can see what
+it is doing and answer yes or no from wherever they are. Chat threads do not
+give you that. What I built is one cockpit for the person and one gateway for
+the agents, with one set of services behind both. "One door" in the title needs
+care: people and agents hold separate identities and credentials, both pass the
+same gateway to the same shared services, and each is authorised under its own
+identity.
 
 ---
 
@@ -61,22 +61,35 @@ works.
 
 "Now" is a decision inbox. Anything an agent cannot decide alone lands there
 as a card. The card carries its scope (what this touches), its evidence (what
-the agent saw and what an independent reviewer said, if one looked), and two
+the agent saw and what a separate review session said, if one looked), and two
 answers: approve, or not yet. Nothing else is on the card, because nothing
 else is needed to answer.
 
-Two properties matter more than the layout. The answer is recorded once, as a
-typed decision with the person who gave it, and it is applied once, by the
-agent that asked, against the exact thing the card described. If the agent
-tries to apply it twice, or to apply it to something the card did not name,
-the second attempt is meant to be refused. I count that as reviewed, not
-mechanised, until I can name the check that refuses it. This is the same idea as the
-[decision trail](12-the-decision-trail.md), seen from the human end: the
-trail records why the system let something happen, and the inbox is where one
-of the reasons is produced.
+Two properties matter more than the layout, and "applied once" hides three
+separate things.
+
+The first is **recording** the approval: a typed decision, with the person who
+gave it. That part is a record, and it can explain a decision later. The second
+is **authorising one particular request** with it: the approval names the exact
+thing the card described, and nothing else. The third is **consuming** that
+authorisation so it cannot be used again. Single use is a reviewed rule in my
+lab, not a mechanism, and I cannot name the check that refuses a second use.
+
+The design should handle three cases, and I have not shown that it does. If the
+target changes after approval, the approval should no longer match and the
+request should go back to the inbox. If the approval expires, it should be
+refused, not quietly honoured. If execution retries, the retry should find the
+authorisation already consumed, or be safe to repeat. An approval record can
+explain a decision afterwards and still leave a duplicate or stale application
+possible. A record is not a lock.
+
+This is the same idea as the [decision trail](12-the-decision-trail.md), seen
+from the human end: the trail records why the system let something happen, and
+the inbox is where one of the reasons is produced.
 
 Green actions appear in Now too, but as a line of history, not as a question.
-The agent proceeded, it was logged, here is what it did. I want to see that
+The agent proceeded, it was logged, here is what it did. What counts as green is
+a judgement written down, not something code classifies. I want to see that
 the small things are happening. I do not want to be asked about them.
 
 ### Work
@@ -120,12 +133,14 @@ waiting, what is running, how the parts connect. In an earlier arrangement
 they got those facts from their own notes or from a different endpoint than
 the one behind my screen, and that is where the disagreement started.
 
-So there is one set of services, and two kinds of consumer going through one
-door. The cockpit reads decisions, missions and the map through the agent
-corridor, with identity, a policy check and an audit record on every call. An
-agent reads the same services through the same corridor, as typed tool calls.
-A person gets a screen. An agent gets a tool result. The facts behind both are
-the same records.
+So there is one set of services, and two kinds of consumer with separate
+identities and credentials. The cockpit reads decisions, missions and the map
+through the gateway under the person's identity. An agent reads the same
+services through the same gateway, as typed tool calls, under its own identity
+and never a borrowed one. Whether an identity may call a tool is enforced
+there. The layer that classifies what a call does is still in shadow. A person
+gets a screen. An agent gets a tool result. The facts behind both are the same
+records.
 
 The shape is the one I argue for in [Thin Applications](15-thin-applications.md):
 the control room holds almost no state of its own. It renders what the
@@ -134,15 +149,20 @@ second consumer is cheap. An agent calling a tool is not a new integration. It
 is a different reader of something that already exists.
 
 Having two consumers on one source invites a check, and I wrote one. The
-same-answer check takes a question, asks it the way the cockpit does and the
-way an agent does, and compares what comes back. It reports whether the two
-match. When they do not, the screen and the agent are no longer describing
-one system, and I would rather learn that from a report than from acting on
-the wrong one.
+same-answer check takes a question it has been wired for, asks it the way the
+cockpit does and the way an agent does, and compares what comes back. For the
+comparison to mean anything, the two callers must hold equivalent permissions,
+the data must be the same version or fall inside a stated freshness window, and
+structured results are compared after normalisation. A difference caused by
+redaction or scope can be correct, so access control and consistency are
+different properties, and the check tests only the second. It runs on demand,
+and so far it has reported a match. When a difference does appear, the screen
+and the agent are no longer describing one system, and I would rather learn
+that from a report than from acting on the wrong one.
 
-I want this to be continuous assurance, not a one-time test, for the reasons in
-[Continuous Trust](13-continuous-trust.md). A comparison that ran once at
-launch tells me nothing about next month.
+I want this to run continuously, for the reasons in
+[Continuous Trust](13-continuous-trust.md). A comparison run once, or only when
+I remember, tells me nothing about next month.
 
 ---
 
@@ -173,11 +193,13 @@ real rendering, on the size of screen I will actually use, looked at by a
 reviewer. A green build proves a job exited zero. It says nothing about
 whether the card's two answers fit under my thumb.
 
-**The session that builds a change does not merge it.** It is the same
-separation of duties as everywhere else in the lab. The builder finishes and
-hands over, an independent review looks, and a different role merges. The
-control room is no exception, and it is the place where I most want to skip
-the rule because it is small and mine. That is exactly when it matters.
+**The session that builds a change is not supposed to merge it.** It is the same
+separation of duties as everywhere else in the lab, and it is a rule, not a
+mechanism. The builder finishes and hands over, a separate review session
+looks, and a different role merges. There is one human operator, so "different"
+means a different session or model, not a different accountable person. The
+control room is the place where I most want to skip the rule because it is small
+and mine.
 
 **Ask a person only when a step cannot proceed without them, once, bundled.**
 This is the rule for the agents that build the thing, and it is the rule the
@@ -247,11 +269,11 @@ the census: a register proves shape, not completeness.
 
 The next step is widening the same-answer check so that it covers more of the
 questions the cockpit and the agents both ask, and running it continuously
-instead of on demand. After that, I want to see whether the inbox holds up when
-the decisions are not mine alone.
+instead of on demand. The harder step is making single use of an approval a
+mechanism, with a check I can name, and testing the stale-target, expiry and
+retry cases above on purpose. After that, I want to see whether the inbox holds
+up when the decisions are not mine alone.
 
-The part I am surest of is the structure. One cockpit for the person, so that
-what the fleet is doing is visible and answerable from anywhere. One door for
-the agents, so that every call is identified, checked and recorded. One source
-behind both, so that the screen and the agent describe the same system. The
-rest is detail I expect to keep changing.
+The structure is the part I am surest of: a cockpit for the person, a gateway
+every agent call crosses, and one set of services behind both. The cases above
+are still open.

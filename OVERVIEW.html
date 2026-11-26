@@ -88,9 +88,11 @@
 
 <main>
 
-<p class="hook"><b>The model was never the hard part.</b> Agents can already write the diff.
+<p class="hook"><b>On the tasks in my lab, most of my effort went into the substrate under the model, not the model.</b>
+That is a report of where I spent my time, not a claim that the model is solved: model and context
+failures are real, and this structure exists because of them. Agents can already write the diff.
 What separates a system you can trust with production from a clever demo is the substrate
-underneath the agent, and almost all the engineering lives there.</p>
+underneath the agent.</p>
 
 <p>If you arrived from the diagram-led site at
 <a href="https://sinapsi.insalata-fresca.ch">sinapsi.insalata-fresca.ch</a>, this is the summary of
@@ -104,10 +106,13 @@ It is a lab, not a product, a company or a roadmap. The essays are where I have 
 <h2>The shape of the problem: two axes</h2>
 
 <p>I model an agentic system on two axes, not one. <strong>Autonomy</strong> is how much the
-agent decides and does without a human in the loop. <strong>Reach and accountability</strong>
-is how far its actions extend into systems that matter, bound inseparably to how completely
-each action is attributable, reviewable, and reversible, because
-<em>reach you can't account for isn't capability, it's exposure.</em></p>
+agent decides and does without a human in the loop. <strong>Reach</strong> is what an action can
+touch, and <strong>accountability</strong> is how completely it is attributable, reviewable, and
+reversible. They are separate things: an agent can draft unattended with little reach, and a
+carefully reviewed action can still have a large blast radius. For the plot I fold reach and the
+controls that answer it into one axis, because
+<em>reach you can't account for isn't capability, it's exposure.</em> What decides the controls an
+action needs is its effect, not the stage it sits at.</p>
 
 <figure>
   <svg viewBox="0 0 640 478" role="img" aria-labelledby="axT axD">
@@ -167,26 +172,28 @@ the autonomy that caused it), staying on the diagonal means building accountabil
 
 <p>Climbing the diagonal happens in <strong>stages</strong>: the agent reads and drafts, then
 opens a pull request, then merges to the main line, then <strong>deploys</strong>, then
-operates a fleet. Everything up to the deploy is reversible: git gives you undo for free. The
-deploy is the inflection: <strong>irreversibility enters the system.</strong> Before it, the
+operates a fleet. Up to the deploy the surface is usually reversible, because git gives you undo
+for free, though a read can disclose and a pull request can trigger automation. The deploy is
+usually the inflection: <strong>effects stop being reversible by default.</strong> Before it, the
 worst case is "revert and apologise." After it, a bad action may have already charged a
-customer, dropped a table, or paged a region.</p>
+customer, dropped a table, or paged a region. The stage is a proxy for the effect, and a deploy
+with a tested rollback can behave like a merge.</p>
 
 <figure>
   <svg viewBox="0 0 640 250" role="img" aria-labelledby="stT stD">
     <title id="stT">The stages and the irreversibility inflection</title>
     <desc id="stD">Five stages along a track: reads and drafts, opens a pull request, merges to
     main, deploys to production, operates the fleet. A divider before "deploys" marks the first
-    deploy where irreversibility enters. Left of it is reversible for free; right of it,
-    reversibility must be engineered.</desc>
+    deploy, where effects usually become hard to undo. Left of it most effects can be undone in git,
+    though a read can disclose and a pull request can trigger automation; right of it, reversibility must be engineered.</desc>
     <rect x="20" y="40" width="338" height="120" rx="8" fill="rgba(45,212,191,.08)"/>
     <rect x="360" y="40" width="260" height="120" rx="8" fill="rgba(242,103,92,.08)"/>
-    <text class="nds" x="32" y="58" fill="#2DD4BF">reversible: git undo is free</text>
+    <text class="nds" x="32" y="58" fill="#2DD4BF">usually reversible: git undo is free</text>
     <text class="nds" x="372" y="58" fill="#E0922F">reversibility must be engineered</text>
     <line x1="58" y1="106" x2="588" y2="106" stroke="#27303F" stroke-width="2"/>
     <line x1="359" y1="34" x2="359" y2="166" stroke="#E0922F" stroke-width="2" stroke-dasharray="4 4"/>
-    <text class="nds" x="359" y="186" text-anchor="middle" fill="#E0922F">▲ first deploy:</text>
-    <text class="nds" x="359" y="202" text-anchor="middle" fill="#E0922F">irreversibility enters</text>
+    <text class="nds" x="359" y="186" text-anchor="middle" fill="#E0922F">▲ usually the first deploy:</text>
+    <text class="nds" x="359" y="202" text-anchor="middle" fill="#E0922F">effects stop being reversible</text>
     <circle cx="78"  cy="106" r="9" fill="#0B0E14" stroke="#2DD4BF" stroke-width="2.2"/>
     <circle cx="198" cy="106" r="9" fill="#0B0E14" stroke="#2DD4BF" stroke-width="2.2"/>
     <circle cx="300" cy="106" r="9" fill="#0B0E14" stroke="#2DD4BF" stroke-width="2.2"/>
@@ -231,8 +238,9 @@ reading it, and that one was the <code>DROP TABLE</code>.</p>
 
 <p>In practice I grade this by blast radius. <strong>Green</strong> actions are reversible in place:
 they proceed and are audited. <strong>Yellow</strong> actions are stateful or wide: they ask a person.
-<strong>Red</strong> actions are never autonomous, in any mode. Reads and writes are told apart by tool today; the finer grading is a judgement I write down. Gating is by
-what the call can undo. The corridor below is where that grading is applied.</p>
+<strong>Red</strong> actions are never autonomous, in any mode. The grading is by what the call can undo, not by class of tool. How much of it binds is
+stated under <em>What is enforced today</em> below: the green and yellow grading is a judgement I
+wrote down, not a mechanism.</p>
 
 <h2>The map: four blocks</h2>
 
@@ -242,7 +250,8 @@ essay that frames them is <a class="essay-link" href="https://github.com/insalat
 <p><strong>The Factory</strong> is the dev factory: agent sessions that know the rules and do the
 work, in roles (orchestrator, designer, builder, reviewer, operator). People build <em>through</em>
 it: a person sets a goal and approves the plan, and the work runs as bounded missions with a
-complete context bundle. The session that builds a change never merges it.</p>
+complete context bundle. The session that builds a change never merges it, which is a rule I keep,
+not one code enforces.</p>
 <div class="deeper">
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/09-missions-not-chats.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">09</span>Missions, Not Chats</div>
@@ -261,9 +270,11 @@ complete context bundle. The session that builds a change never merges it.</p>
     <div class="d">"Looks the same" isn't proof. Run old and new side by side and gate the cutover on evidence.</div></a>
 </div>
 
-<p><strong>The platform of services</strong> is the enterprise at scale: identity, secrets,
-certificates, a git forge, deploys, audit, monitoring, an event bus. Two sites run the same
-playbooks, with a repair path for the day the platform itself is down. Reproducibility is the
+<p><strong>The platform of services</strong> is the shared services the rest depends on: identity,
+secrets, certificates, a git forge, deploys, audit, monitoring, an event bus. Two sites run the same
+playbooks, with a repair path for the day the platform itself is down. My transfer hypothesis, which
+I have not tested, is that a larger organisation would need the same responsibilities to recur. The
+limits sit right next to it: one operator, no tenant isolation, no cost model. Reproducibility is the
 precondition for letting an agent anywhere near it.</p>
 <div class="deeper">
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/08-the-self-coded-stack.md"><span class="go">go deeper →</span>
@@ -276,7 +287,7 @@ precondition for letting an agent anywhere near it.</p>
 
 <p><strong>Applications</strong> are built on platform services, never around them. People consume
 them through a screen, or through an AI assistant that calls the application's tools, and the
-answer is the same either way.</p>
+answer is meant to be the same either way.</p>
 <div class="deeper">
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/15-thin-applications.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">15</span>Thin Applications</div>
@@ -301,17 +312,20 @@ enforces it, and the rule says so).</p>
 
 <p><strong>The agent corridor</strong> is one gateway for every agent call, asking three questions:
 may this identity call this tool; what does this call do (read, write or secret, typed where the
-tool lives); must a person be asked. Autonomy is graduated there by the green, yellow and red
-classes above. A new enforcement layer runs in <em>shadow</em> first, on a clock, before it blocks.
-Two early essays call it the plane; those names stay as titles, and the thing itself is the
-corridor.</p>
+tool lives); must a person be asked. Autonomy is meant to be graduated there by the green, yellow and red
+classes above; the first question is enforced today, the second and third are in shadow apart from the secret-path denial and the two hook blocks, as the
+status section below sets out. A new enforcement layer runs in <em>shadow</em> first, on a clock,
+before it blocks. The corridor is the subject of <em>The Trust Plane</em> (the gateway and its three
+questions, and why the agent never holds raw power). The tool plane of <em>The Tool Plane</em> is
+wider: the tool adapters, their contracts and their lifecycle, with the corridor as the way a call
+reaches them. The older "plane" names stay as titles.</p>
 <div class="deeper">
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/03-the-trust-plane.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">03</span>The Trust Plane</div>
-    <div class="d">The agent must never hold raw power. Every action routes through an identity-scoped, policy-enforcing, audited path.</div></a>
+    <div class="d">The corridor: the gateway and its three questions. The agent must never hold raw power; every action routes through an identity-scoped, audited path.</div></a>
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/10-the-tool-plane.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">10</span>The Tool Plane</div>
-    <div class="d">An agent's tools are infrastructure: own your critical providers, make every write emit an event.</div></a>
+    <div class="d">The wider tool plane: tool adapters, their contracts and lifecycle. Own your critical providers, make every write emit an event.</div></a>
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/12-the-decision-trail.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">12</span>The Decision Trail</div>
     <div class="d">Observability for systems that act without you: why each action was allowed, as a typed, queryable event.</div></a>
@@ -328,7 +342,7 @@ served four ways: event streams for applications that must react, SQL and REST f
 tools through the corridor for agents, and queries at scale for analytics. The motto is
 <em>publish once, keep it current, serve it.</em> The prices are stated in the essay: exactly-once
 costs latency, at-least-once needs idempotent upserts, hot paths may keep a local cache, shared views
-need versioned contracts, and history lands in minutes, not seconds. It is argued, not proven.</p>
+need versioned contracts, and history would land later than live state, with the lag still a target to set. It is argued, not proven.</p>
 <div class="deeper">
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/16-the-data-spine.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">16</span>The Data Spine</div>
@@ -355,10 +369,12 @@ domain is the part I have not yet proven.</p>
 
 <p><strong>The control room</strong> is one cockpit for a person, phone first. <em>Now</em> is a
 decision inbox: what an agent cannot decide alone lands as a card with the evidence, answered once
-and applied once. <em>Work</em> shows missions with an owner, a status and the change that did them.
-<em>Map</em> shows how the parts connect and follows a merge within about a minute. Agents ask
-through the same door, and a same-answer check compares what the cockpit shows with what an agent
-receives. It is an application like any other, built on the platform.</p>
+and applied once (single use is a reviewed rule, not a mechanism). <em>Work</em> shows missions with
+an owner, a status and the change that did them. <em>Map</em> shows how the parts connect and follows
+a merge within about a minute. People and agents hold separate identities and credentials and pass
+the same gateway to the same services. A same-answer check compares what the cockpit shows with what
+an agent receives; it runs on demand, on the questions it has been wired for, and has so far reported
+a match. It is an application like any other, built on the platform.</p>
 <div class="deeper">
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/19-the-control-room.md"><span class="go">go deeper →</span>
     <div class="t"><span class="num">19</span>The Control Room</div>
@@ -374,13 +390,36 @@ receives. It is an application like any other, built on the platform.</p>
     <div class="d">The keystone: two axes, the stages of autonomy, three rules, and control as reversibility plus review plus scope.</div></a>
 </div>
 
+<h2>What is enforced today</h2>
+
+<p><strong>Enforced by code.</strong> The gateway decides which identity may call which tool, and an
+identity that is not granted a tool cannot call it. Reading secret paths is denied. Hooks block forcing
+an overwrite of a credential and destroying a protected machine, which is the mechanised part of the
+red floor.</p>
+
+<p><strong>Observe only.</strong> The layer that classifies what a call does (read, write, secret) and
+decides whether a person must be asked records what it would have decided and blocks nothing; its
+review date once passed without a decision. The bridge that would carry an approval request to a person
+records the request and executes nothing.</p>
+
+<p><strong>Honour system.</strong> The green and yellow grading is a judgement I wrote down, and so is
+the rest of the red floor. Emitting an event after a change is checked only where a wrapper does it.
+That code lands through a reviewed pull request, that the session that built a change does not merge
+it, and that a person approves changes to the rules are rules, not mechanisms; nothing binds an
+approval to the exact revision that merges. I am the only human operator, so "independent" always
+means a different session or model.</p>
+
+<p><strong>Not measured or tested:</strong> there is no published mission record (rework,
+interventions, cost), no adversarial test of the controls, no prompt-injection test, and no comparison
+against a simpler baseline.</p>
+
 <h2>The operating discipline: three rules</h2>
 
 <p><strong>Governance is always on, but tailored to the stage.</strong> Early steps are
 human-gated; later ones cannot be: an agent operating a fleet generates more decisions per
 minute than any human can meaningfully approve, and a rubber-stamping human is worse than none.
-So governance migrates from human judgement to system-enforced invariants; the gate doesn't
-disappear, it changes substrate.</p>
+So governance migrates from human judgement to system-enforced invariants, as far as I have built
+them; the gate doesn't disappear, it changes substrate.</p>
 
 <p><strong>Progression is earned by evidence, not scheduled by date.</strong> "The agent gets
 merge rights in Q3" is a wish wearing a calendar. An agent advances when the track record says
@@ -392,8 +431,8 @@ this rule keeps the other two honest.</p>
 
 <h2>Where this goes</h2>
 
-<p>I think agentic delivery will keep turning out to be a governance problem the whole time it
-looked like a modelling one. What separates a system you can trust from a demo is the part nobody
+<p>I think agentic delivery is as much a governance problem as a modelling one, and the governance
+half is the one I have been able to build by hand. What separates a system you can trust from a demo is the part nobody
 films: reversible surfaces, legible units of change, bounded scopes, a source of truth the agent
 stands on, a corridor its power flows through, and governance that migrates from human to system as
 the stakes rise.</p>
@@ -401,8 +440,9 @@ the stakes rise.</p>
 <p>The endgame isn't "the agent does everything." It's a system where a human sets intent and
 bounds, then spends attention only on the few decisions that are genuinely irreversible or out of
 scope, and trusts the rest because the rest runs on a surface built to make that trust rational. I
-don't know how far that goes. The only way to find out is to build it and watch, and to keep honest
-labels on what runs and what is still a design.</p>
+don't know how far that goes. I have not yet measured it the way it needs measuring: what I still owe
+is a mission record and an adversarial test of the controls, and honest labels on what runs and what
+is still a design.</p>
 
 </main>
 
@@ -410,9 +450,9 @@ labels on what runs and what is still a design.</p>
   These essays are deliberately de-positioned: a personal engineering lab and a way of
   thinking, not a product or anyone's roadmap. They contain no employer or client material.
   Examples are invented or generalised from my own lab, and none identifies a real system.
-  There is a reference implementation behind much of this, at
-  <a href="https://github.com/insalata-fresca/sinapsi-mcp">sinapsi-mcp</a>; it is in progress and
-  curated, not a mirror of a live system. The full list of essays is in the
+  A curated public snapshot of some of the code is at
+  <a href="https://github.com/insalata-fresca/sinapsi-mcp">sinapsi-mcp</a>; it shows typed contracts
+  and input validation, not a deployment, and it is not a mirror of a live system. The full list of essays is in the
   <a href="https://github.com/insalata-fresca/sinapsi-design/blob/main/README.md">README</a>.
 </footer>
 </div>

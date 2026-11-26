@@ -2,12 +2,10 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product or anyone's roadmap. It is where I
-test claims with my hands instead of my opinions, and one of the claims I
-kept tripping over was this: that a sufficiently good model is a sufficient
-judge of its own work. I believed it for a while. Then I watched the same
-model approve the same class of mistake, confidently, three times running,
-and I stopped believing it.
+I watched the same model approve the same class of mistake, confidently,
+three times running. Until then I had believed that a sufficiently good model
+is a sufficient judge of its own work. In my lab (a personal one) I stopped
+believing it that week.
 
 This is how I've come to think about using *several* models, deliberately,
 as a reliability mechanism. Not as an accuracy hack and not as a way to vote
@@ -225,8 +223,9 @@ A few honest things, first person, from running this rather than admiring it:
   member as erroring, *with its cause*, and never let a panel quietly shrink
   without saying so. A council that hides its own gaps isn't a reliability tool.
 
-I'm building a reference implementation of these ideas as I go. It's
-in-progress and not something I'm pointing anyone at yet.
+There is a curated public snapshot of some of the code, which shows the contracts and not a deployment. One caveat on
+the word independent: the members are different models and sessions, and there
+is one human operator behind all of them.
 
 ---
 

@@ -2,11 +2,10 @@
 
 *An essay from a personal engineering lab: the thinking, not the tooling.*
 
-I run a small lab. It is not a product, not a company, and not anyone's
-roadmap. It is where I work out, with my hands, the questions I'm tired of
-having opinions about. One sat unexamined for a long time because it looked
-too obvious to be interesting: **what, exactly, is an agent allowed to *do*,
-and who owns the machinery that lets it?**
+For a long time, in my lab, the tools my agents used were the one part of
+the system I had never designed. **What, exactly, is an agent allowed to
+*do*, and who owns the machinery that lets it?** I had answers for the model
+and none for that.
 
 The model gets all the attention, but an agent that can only think is an
 expensive autocomplete. The moment it becomes useful is the moment it can
@@ -19,6 +18,13 @@ and lifecycle discipline I'd never dream of skipping for a database or a load
 balancer.
 
 It is rarely treated that way. It is treated as a pile of integrations.
+
+A note on scope. The agent corridor, the gateway every agent call passes
+through and the three questions it asks, is the subject of [The Trust
+Plane](03-the-trust-plane.md). This essay is about what stands behind that
+gateway: the tool adapters, their typed contracts and their lifecycle. I keep
+"tool plane" as the title because the adapters and the gateway only make sense
+together.
 
 ---
 
@@ -85,7 +91,7 @@ a lifecycle, placed between every agent and every system it can reach.
    └──────────────────────────────┘
         │
         ▼
-   event stream  ◄── every write emits here
+   event stream  ◄── writes publish here (by rule)
 ```
 
 Drawn this way, four questions become unavoidable, each an engineering
@@ -135,9 +141,9 @@ while the long tail stays borrowed.
 
 This is the commitment I'd keep if I had to throw the rest away.
 
-> **A tool that changes the world and tells no one is not a tool. It's an
-> unlogged mutation. Every write-capable action must emit an event, and a
-> write that emitted nothing is not finished.**
+> **A tool that changes the world and tells no one is an unlogged mutation.
+> By rule, every write-capable action emits an event, and a write that
+> emitted nothing is a write I cannot account for.**
 
 When I first looked honestly at my own tool plane, *none* of the write-capable
 tools emitted anything. Many actions that could mutate live systems,
@@ -147,32 +153,42 @@ transcript that would be compacted away. That is not a logging gap. It is an
 
 The fix is a convention, applied uniformly:
 
-- **Only writes emit, and only on success.** Reads change nothing and the
-  volume would drown the signal; a failed action changed nothing either. A
-  `get` or `list` is silent; a successful `create`, `delete`, or `restart`
-  always emits.
+- **Only writes emit.** Reads change nothing and the volume would drown the
+  signal. A `get` or `list` is silent; a `create`, `delete`, or `restart`
+  emits, and so does a write that failed, because an operation can fail after
+  it has already changed something. The trail has to be able to show a partial
+  change, so I never read an error as "nothing happened".
 - **A stable, redacted envelope.** Every event carries the same shape: what
   tool, what arguments, a one-line summary, the outcome. One consumer can read
   the whole plane. Secrets are stripped before publish; an audit trail
   that leaks credentials is a liability, not an asset.
 - **Required by rule, only as strong as its mechanism.** The rule says every
-  write emits. Where a thin wrapper enforces it, the rule is mechanised: code
-  stops a write tool from going live without it. Elsewhere emission is
-  best-effort. If the bus is down, the action still completes and the publish
-  failure is logged, so a dead bus cannot wedge the agent's hands. That part is
-  honour system, and I label it so. It is a known gap, because an action can
-  finish without an event ever being published. I come back to why the label
-  matters in [Honest Labels](18-honest-labels.md).
+  write emits. Where a thin wrapper does the emitting, the rule is mechanised.
+  Elsewhere it is the honour system: nothing checks that the event was sent,
+  and if the bus is down the write still completes and the publish failure is
+  only logged, so a dead bus cannot wedge the agent's hands. That is a known
+  gap: a change can finish with no event ever published. I come back to why the
+  label matters in [Honest Labels](18-honest-labels.md).
+
+Three records get blurred here, and they answer different questions. The
+**access decision** says whether the call was allowed; the gateway makes it
+and it is enforced. The **execution outcome** says what the call did, partial
+change included; it belongs to the tool and lives in its own record. The
+**change event** is what gets published for other consumers, such as the
+materialisers that render state documents. Only the third depends on the bus,
+so the third is the one I know can be missing after a write that did happen. I
+have not tested whether the other two survive every failure. A missing change
+event is not evidence that nothing changed.
 
 The cleanest way to make this *uniform* rather than *aspirational* is to put
 it in one place, a thin wrapper every write tool wears, so emission is a
 property of the plane, not a thing each tool author remembers (or forgets).
-The aim is something I consider non-negotiable: **every consequential action the
-agent takes is reconstructable from an event stream.** Where emission is only
-best-effort, that claim is weaker, and I say so below. You answer
-"what touched this, when, through whom?" with a query instead of a shrug,
-which is exactly what lets me grant more reach without losing sleep, because
-reach I can't account for isn't capability, it's exposure.
+The aim is that **every consequential action the agent takes can be
+reconstructed from the access decisions, the outcomes and the event stream
+together.** Where emission is only best-effort, that is weaker, and I treat
+the gap as a defect. The hope is to answer "what touched this, when, through
+whom?" with a query instead of a shrug. Reach I can't account for isn't
+capability, it's exposure.
 
 ---
 
@@ -194,8 +210,9 @@ reaches the same tools with no check at all. The front door has to be the *one
 gateway every client funnels through*, deciding per call whether *this* identity
 may use *this* tool, not the weak question "is the caller known" but the real
 one, "is this capability granted to this principal," answered by relationship the
-way the [identity essay](11-identity-and-secrets.md) argues. One door, so there's
-one place the answer is decided and no side door that skips it.
+way the [identity essay](11-identity-and-secrets.md) argues. One door, so there is one place the answer is decided. Whether any side door
+still skips it is something I have not fully checked, and only the two hook
+blocks apply on every surface.
 
 The second is the one I didn't see coming, and it changed how I think about
 exposing a plane to anyone outside it. **The catalogue is attack surface, not
@@ -221,8 +238,10 @@ One consequence of treating tools as a plane is easy to miss. An application
 built on the platform does not have to be reachable only through a screen. It
 can publish its own operations as tools behind the same gateway, with the same
 identity check and the same audit, so a person can reach it through an AI
-assistant that calls those tools. The screen and the assistant then give the
-same answer, because both read the same source. Each application stays thin:
+assistant that calls those tools. The screen and the assistant give the same
+answer when the two callers hold equivalent permissions and read the same
+version of the data. Both read the same source, but that is a condition, not a
+guarantee. Each application stays thin:
 it owns its own logic and exposes it twice. I develop that idea in [Thin
 Applications](15-thin-applications.md).
 
@@ -319,8 +338,9 @@ A few honest things, from building this rather than theorising about it:
   easy part.
 - **"No event" felt fine until I needed the event.** Silent writes cost
   nothing the day you make them and everything the day something breaks and
-  you reach for a trace that isn't there. I now refuse to ship a write tool
-  that doesn't emit. It's not a feature; it's the price of the capability.
+  you reach for a trace that isn't there. I now treat a write tool that
+  doesn't emit as unfinished, though outside the wrapper only my own review
+  enforces that.
 - **The plane's own failures are the ones that surprise you.** My most
   embarrassing outages weren't the agent doing something wrong. They were the
   plane underneath restarting, expiring, or oscillating, and taking live work
@@ -339,27 +359,23 @@ A few honest things, from building this rather than theorising about it:
   the failures that run longest are the ones that look like silence, and a plane
   that can't alarm on *a capability going quiet* can't see them at all.
 
-I'm building a reference implementation as I go. It's in-progress and not
-something I'm pointing anyone at. The thinking is ahead of the code, which is
-the right order.
+There is a curated public snapshot of some of the tool-server code. It shows
+the typed contracts and the input validation, not a deployment. I have also not
+tested any of this adversarially, including against prompt injection through
+tool results, and I have not compared it with a simpler baseline.
 
 ---
 
 ## Where this goes
 
-I think the industry is going to spend the next few years discovering,
-expensively, that **an agent is exactly as good and as safe as its tool
-plane**: infrastructure that was quietly never treated as such. The models
-keep getting better at deciding what to do. What separates an agent you can
-trust with real systems from a clever demo is the part nobody films: the owned
-providers, the events behind every write, the durable sessions, the resilient
-gateway that turns a pile of integrations into a plane you can reason about.
+My working belief is that an agent is only as safe as the surface it acts
+through, and that this surface is infrastructure. I have not proven that. What
+I can build is a plane where the critical tools are ones I own, every write
+is meant to leave a record, sessions survive the plane's bad day, and one
+gateway decides which identity may call which tool.
 
-The endgame isn't "the agent has every tool." It's a plane where every
-capability is owned where it matters, every action is evidence, every session
-survives the plane's worst day, and a single front door enforces identity,
-policy, and audit across the whole surface, so that granting the agent more
-reach is a decision I make with my eyes open, because the surface it reaches
-through was built to make trust rational. I don't know how far this has to go
-to carry full autonomy. I'm fairly sure the only way to find out is to build
-it, run it, and watch it fail in instructive ways.
+The next piece of work is closing the emission gap: moving the remaining write
+tools behind the wrapper so that the rule becomes a mechanism. After that I
+want an alarm for a capability going quiet, since that is the failure that ran
+longest. I don't know how far this has to go to carry full autonomy, and I
+will find out by running it and watching it fail.

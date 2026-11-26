@@ -14,13 +14,16 @@ to be true before you can let an AI agent build and operate real software, and
 not regret it?** It is a lab, not a product, a company or a roadmap. The essays
 are where I have landed so far.
 
-The one-sentence thesis, learned the expensive way: **the model was never the
-hard part.** Agents are already good at writing the diff, and they are getting
+The thesis, learned the expensive way: on the tasks in my lab, **most of my
+effort went into the substrate under the model, not the model.** That is a
+report of where I spent my time, not a claim that the model is solved. Model
+and context failures are real, and the structure described here exists because
+of them. Agents are already good at writing the diff, and they are getting
 better on a curve I don't control and don't need to. What separates a system
 you can trust with production from a clever demo is everything the demo doesn't
 film: the substrate underneath the agent that makes trusting it *rational*
-rather than hopeful. Agentic delivery is a governance and systems problem
-wearing an AI costume.
+rather than hopeful. I read agentic delivery as a governance and systems
+problem as much as a modelling one.
 
 ---
 
@@ -30,10 +33,13 @@ I model an agentic system on two axes, not one.
 
 **Autonomy** is how much the agent decides and does without a human in the
 loop, from suggesting a diff, to merging, to deploying and healing on its own.
-**Reach and accountability** is how far its actions extend into systems that
-matter, bound to how completely each action is attributable, reviewable and
-reversible. I tie them into a single axis on purpose: *reach you can't account
-for isn't capability, it's exposure.*
+**Reach** is what an action can touch, and **accountability** is how completely
+it is attributable, reviewable and reversible. They are separate things: an
+agent can draft unattended with little reach, and a carefully reviewed action
+can still have a large blast radius. For the plot I fold reach and the controls
+that answer it into one axis, because *reach you can't account for isn't
+capability, it's exposure.* What decides the controls an action needs is its
+effect, not the stage it sits at.
 
 ```
  autonomy
@@ -61,12 +67,15 @@ essay is **[the manifesto](00-agentic-delivery-manifesto.md)**.
 
 Climbing the diagonal happens in **stages**: the agent reads and drafts, then
 opens a pull request, then merges to the main line, then **deploys**, then
-operates a fleet. Everything up to the deploy is reversible, because git gives
-you undo for free. The deploy is the inflection: **irreversibility enters the
-system.** Before it, the worst case is "revert and apologise." After it, a bad
-action may already have charged a customer or dropped a table. So there is no
-single governance model for the whole journey. What keeps you safe before the
-first deploy is the wrong thing after it.
+operates a fleet. Up to the deploy the surface is usually reversible, because
+git gives you undo for free, though a read can disclose and a pull request can
+trigger automation. The deploy is usually the inflection: **effects stop being
+reversible by default.** Before it, the worst case is "revert and apologise."
+After it, a bad action may already have charged a customer or dropped a table.
+The stage is a proxy for the effect, and a deploy with a tested rollback can
+behave like a merge. So there is no single governance model for the whole
+journey. What keeps you safe where effects are reversible is the wrong thing
+where they are not.
 
 ## The principle I'd keep if I threw the rest away
 
@@ -92,9 +101,10 @@ four-hundred-and-first without reading it, and that one was the `DROP TABLE`.
 
 In practice I grade this by blast radius. **Green** actions are reversible in
 place: they proceed and are audited. **Yellow** actions are stateful or wide:
-they ask a person. **Red** actions are never autonomous, in any mode. Nothing
-gates by class of tool, only by what the call can undo. The corridor below is
-where that grading is applied.
+they ask a person. **Red** actions are never autonomous, in any mode. The
+grading is by what the call can undo, not by class of tool. How much of it
+binds is stated under *What is enforced today* below: the green and yellow
+grading is a judgement I wrote down, not a mechanism.
 
 ---
 
@@ -108,7 +118,8 @@ blocks, and the essay that frames them is
 the work, in roles (orchestrator, designer, builder, reviewer, operator).
 People build *through* it: a person sets a goal and approves the plan, and the
 work runs as bounded missions with a complete context bundle. The session that
-builds a change never merges it. See
+builds a change never merges it, which is a rule I keep, not one code
+enforces. See
 **[Missions, Not Chats](09-missions-not-chats.md)**, plus
 **[The Council](07-the-council.md)** for judgement that needs more than one
 model, **[Journey-First Design](05-journey-first-design.md)** and
@@ -116,16 +127,18 @@ model, **[Journey-First Design](05-journey-first-design.md)** and
 and **[Proving You Didn't Break It](04-proving-equivalence.md)** for
 migrations.
 
-**The platform of services** is the enterprise at scale: identity, secrets,
-certificates, a git forge, deploys, audit, monitoring, an event bus. Two sites
-run the same playbooks, with a repair path for the day the platform itself is
-down. Reproducibility is the precondition for letting an agent anywhere near
-it: **[One Stack, Reproduced](08-the-self-coded-stack.md)** and
+**The platform of services** is the shared services the rest depends on:
+identity, secrets, certificates, a git forge, deploys, audit, monitoring, an
+event bus. Two sites run the same playbooks, with a repair path for the day the
+platform itself is down. My transfer hypothesis, which I have not tested, is
+that a larger organisation would need the same responsibilities to recur. The
+limits sit right next to it: one operator, no tenant isolation, no cost model.
+Reproducibility is the precondition for letting an agent anywhere near it: **[One Stack, Reproduced](08-the-self-coded-stack.md)** and
 **[Identity and Secrets](11-identity-and-secrets.md)**.
 
 **Applications** are built on platform services, never around them. People
 consume them through a screen, or through an AI assistant that calls the
-application's tools, and the answer is the same either way. See
+application's tools, and the answer is meant to be the same either way. See
 **[Thin Applications](15-thin-applications.md)**.
 
 **Governance as code** is the map of what exists, the rules, and the sanctioned
@@ -140,12 +153,16 @@ system are derived from what it did, not written from memory:
 **The agent corridor.** One gateway for every agent call, asking three
 questions: may this identity call this tool; what does this call do (read,
 write or secret, typed where the tool lives); must a person be asked. Autonomy
-is graduated there by the green, yellow and red classes above. A new
-enforcement layer runs in *shadow* first, on a clock, before it blocks. Two
-early essays call it the plane: **[The Trust Plane](03-the-trust-plane.md)**
-(why the agent never holds raw power) and
-**[The Tool Plane](10-the-tool-plane.md)** (tools as infrastructure). The names
-stay as titles; the thing itself is the corridor. Seeing every decision is a
+is meant to be graduated there by the green, yellow and red classes above; the
+first question is enforced today, the second and third are in shadow apart
+from the secret-path denial and the two hook blocks, as
+the status section below sets out. A new enforcement layer runs in *shadow*
+first, on a clock, before it blocks. The corridor is the subject of
+**[The Trust Plane](03-the-trust-plane.md)** (the gateway and its three
+questions, and why the agent never holds raw power). The tool plane of
+**[The Tool Plane](10-the-tool-plane.md)** is wider: the tool adapters, their
+contracts and their lifecycle, with the corridor as the way a call reaches
+them. The older "plane" names stay as titles. Seeing every decision is a
 separate job, covered in **[The Decision Trail](12-the-decision-trail.md)**,
 and governing a judge you don't watch is
 **[Continuous Trust](13-continuous-trust.md)**.
@@ -160,7 +177,8 @@ views, tools through the corridor for agents, and queries at scale for
 analytics. The motto is *publish once, keep it current, serve it.* The prices
 are stated in the essay: exactly-once costs latency, and at-least-once needs
 idempotent upserts. Hot paths may keep a local cache, shared views need
-versioned contracts, and history lands in minutes, not seconds. It is argued,
+versioned contracts, and history would land later than live state, with the
+lag still a target to set. It is argued,
 not proven: **[The Data Spine](16-the-data-spine.md)**.
 
 **The knowledge service** is one service with many domains: governance,
@@ -178,13 +196,42 @@ the part I have not yet proven.
 
 **The control room** is one cockpit for a person, phone first. *Now* is a
 decision inbox: what an agent cannot decide alone lands as a card with the
-evidence, answered once and applied once. *Work* shows missions with an owner,
-a status and the change that did them. *Map* shows how the parts connect and
-follows a merge within about a minute. Agents ask through the same door, and a
-same-answer check compares what the cockpit shows with what an agent receives.
-It is an application like any other, built on the platform, and it is the
-subject of **[The Control Room](19-the-control-room.md)**. What running all of
+evidence, answered once and applied once (single use is a reviewed rule, not a
+mechanism). *Work* shows missions with an owner, a status and the change that
+did them. *Map* shows how the parts connect and follows a merge within about a
+minute. People and agents hold separate identities and credentials and pass the
+same gateway to the same services. A same-answer check compares what the
+cockpit shows with what an agent receives; it runs on demand, on the questions
+it has been wired for, and has so far reported a match. It is an application
+like any other, built on the platform, and it is the subject of **[The Control Room](19-the-control-room.md)**. What running all of
 it taught me is in **[Field Lessons](20-field-lessons.md)**.
+
+---
+
+## What is enforced today
+
+**Enforced by code.** The gateway decides which identity may call which tool,
+and an identity that is not granted a tool cannot call it. Reading secret
+paths is denied. Hooks block forcing an overwrite of a credential and
+destroying a protected machine, which is the mechanised part of the red floor.
+
+**Observe only.** The layer that classifies what a call does (read, write,
+secret) and decides whether a person must be asked records what it would have
+decided and blocks nothing; its review date once passed without a decision.
+The bridge that would carry an approval request to a person records the
+request and executes nothing.
+
+**Honour system.** The green and yellow grading is a judgement I wrote down,
+and so is the rest of the red floor. Emitting an event after a change is
+checked only where a wrapper does it. That code lands through a reviewed pull
+request, that the session that built a change does not merge it, and that a
+person approves changes to the rules are rules, not mechanisms; nothing binds
+an approval to the exact revision that merges. I am the only human operator,
+so "independent" always means a different session or model.
+
+**Not measured or tested:** there is no published mission record (rework,
+interventions, cost), no adversarial test of the controls, no prompt-injection
+test, and no comparison against a simpler baseline.
 
 ---
 
@@ -197,8 +244,8 @@ human-gated, because volume is low and human judgement is the cheapest reliable
 check. Later ones *cannot* be: an agent operating a fleet generates more
 decisions per minute than any human can meaningfully approve, and a
 rubber-stamping human is worse than none. So governance migrates from human
-judgement to system-enforced invariants. The gate doesn't disappear, it
-changes substrate.
+judgement to system-enforced invariants, as far as I have built them. The
+gate doesn't disappear, it changes substrate.
 
 **Progression is earned by evidence, not scheduled by date.** "The agent gets
 merge rights in Q3" is a wish wearing a calendar. An agent advances when the
@@ -225,14 +272,16 @@ The endgame I am working toward is not "the agent does everything." It is a
 system where a human sets intent and bounds, then spends attention only on the
 few decisions that are genuinely irreversible or out of scope, and trusts the
 rest because the rest runs on a surface built to make that trust rational. I
-don't know how far that goes. The only way to find out is to build it and
-watch, and to keep honest labels on what runs and what is still a design.
+don't know how far that goes. I have not yet measured it the way it needs
+measuring: what I still owe is a mission record and an adversarial test of the
+controls, and honest labels on what runs and what is still a design.
 
 ---
 
 *These essays are deliberately de-positioned: a personal engineering lab and a
 way of thinking, not a product or anyone's roadmap. They contain no employer or
 client material. Examples are invented or generalised from my own lab, and none
-identifies a real system. There is a reference implementation behind much of
-this, at [sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp); it is
-in progress and curated, not a mirror of a live system.*
+identifies a real system. A curated public snapshot of some of the code is at
+[sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp); it shows typed
+contracts and input validation, not a deployment, and it is not a mirror of a
+live system.*

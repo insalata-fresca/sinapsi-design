@@ -51,27 +51,32 @@ reviewer and an operator. People build through it. A person sets a goal and
 approves the plan, and the Factory turns that into bounded missions, each with
 a context bundle, as I described in [Missions, Not
 Chats](09-missions-not-chats.md). One rule keeps the whole block honest: the
-session that builds a change never merges it. A different session or a person
-does that, after reading the evidence.
+session that builds a change never merges it. An independent session reviews
+it and the orchestrating session merges it. "Independent" means a different
+session or model, because there is one human operator and no second
+accountable person. That separation is a rule I follow. It is not a lock, and
+nothing mechanical checks it.
 
 **The platform of services** is what the lab runs on. Identity, secrets,
 certificates, a git forge, deploys, audit, monitoring and an event bus. This
-is the enterprise at scale in miniature: the unglamorous services that any
+is my stand-in for what an enterprise shares: the unglamorous services that any
 organisation ends up needing. Two sites run the same playbooks, and there is a
 repair path for the day the platform itself is down, a degraded mode that
 reaches the broken thing without pretending the normal path still works.
 
 **Applications** are what people use. They are built on platform services and
 never around them. A person consumes an application through a screen, or
-through an AI assistant that calls the application's tools. The answer is the
-same either way, a property I come back to in [Thin
+through an AI assistant that calls the application's tools. People and agents
+hold separate identities and credentials, and both pass the same gateway.
+Under equivalent permissions and the same data version the answer should be
+the same either way, a property I come back to in [Thin
 Applications](15-thin-applications.md).
 
 **Governance as code** is the fourth block, and it sits across the other three.
 It holds the map of what exists, the rules, and the sanctioned procedures, all
 as typed records in git. It rules the platform, it rules the applications and
-it rules the Factory. Every rule in it says how it is enforced, which gets its
-own essay in [Honest Labels](18-honest-labels.md).
+it rules the Factory. Every rule in it says how it is enforced, and the honest
+answer is often that nothing enforces it. That gets its own essay in [Honest Labels](18-honest-labels.md).
 
 Four is not a magic number. With three, a rule or a service ended up
 homeless. With six, two blocks described the same thing from different angles.
@@ -114,17 +119,29 @@ those places seams.
 The first seam is into governance, and it runs in one direction with a twist.
 The Factory reads governance: the rules it must follow, the map of what
 exists, the procedures it is meant to use. It may also propose changes to
-governance, as a reviewed change like any other. It does not get to edit the
-rules it works under and simply carry on. A builder that can rewrite its own
-constraints has no constraints, so a change to a rule goes through the same
-review as a change to code, and a person approves it.
+governance, as a reviewed change like any other.
+
+The sequence for a change to the rules is this. A person approves it. For
+ordinary code, an independent session reviews the change and the orchestrating
+session merges it. Merging is not approval, and I try not to let the text
+imply it is. The person's approval of a rule change rests on the honour system
+and an audit record. Nothing yet binds that approval to the exact revision
+that ends up merged, so a reviewing session and a merging session could, in
+principle, change the rules they work under. What stands against that today is
+the rule and the record. A stronger gate would bind the person's approval to a
+specific revision, and refuse any merge of a different one. I have not built
+it. So I do not claim that the Factory cannot rewrite its own constraints. It
+is a rule, not a lock.
 
 The second seam is into the platform. The Factory operates the platform, but
 only through the agent corridor, the single gateway every agent call passes
 through. It does not reach around it, even when reaching around would be
 faster. This is the seam where the rules about blast radius apply: a
 reversible action proceeds and is audited, a stateful or wide one asks a
-person, and some are never autonomous. I wrote the long form of this in [The
+person, and some are never autonomous. Only part of that is enforced. The
+gateway enforces which identity may call which tool, and hooks block two
+things everywhere. The grading by blast radius is a judgement written down.
+I wrote the long form of this in [The
 Trust Plane](03-the-trust-plane.md), and the corridor is simply that idea with
 a plainer name.
 
@@ -153,7 +170,11 @@ Must a person be asked? Autonomy is graduated by blast radius, and a new
 enforcement layer runs in shadow first, on a clock, before it is allowed to
 block anything. The earlier essays call this the trust plane or the tool plane.
 Those names stay as titles, and the thing is now just the corridor. The
-detail is in [The Trust Plane](03-the-trust-plane.md).
+Of the three questions, only the first is fully enforced by code today; the
+secret-path denial and the two hooks also bind. The layer
+that classifies a call and decides whether a person must be asked is in
+shadow: it records what it would have decided and blocks nothing. The detail
+is in [The Trust Plane](03-the-trust-plane.md).
 
 **The data platform.** This one is a design study, and I want that said
 plainly: it does not run in my lab. It is built around the Data Spine, a
@@ -174,44 +195,48 @@ compacted. See [The Knowledge Service](17-the-knowledge-service.md).
 Notice how the fourth block and the knowledge service meet. Governance as code
 is the block that rules everything. The knowledge service is where governance
 is stored and served, as its one binding domain. So the block that rules the
-other three is itself the binding part of a service inside the platform. I
-like that loop. It means the rules are not outside the system looking in. They
-are held and served by the same machinery as everything else, and enforced
-elsewhere: in the corridor, in hooks, in review gates.
+other three is itself the binding part of a service inside the platform. That
+loop raises a question I have to keep separate from the tidy picture, because
+three different things can be called "the rules".
+
+The first is the canonical revision, the one in git. The second is the index a
+session reads for grounding, which is a copy and can lag. The third is the
+version a gate actually uses when it decides. They should be the same revision.
+Whether they are is a fact to check, not one to assume. As design intent, and
+not as something I can say is built, a session that cannot confirm the rules it
+holds are current should refuse to act on them. On a mismatch or an outage the
+repair path should lean on the one human operator, never on the component being
+repaired. A broken rule service cannot be trusted to fix its own rules.
+
+The open question is plain. Can the system load, change and recover its own
+rules without trusting the component it is trying to control? I do not know
+yet. Enforcement does sit elsewhere: in the corridor, in hooks, in review
+gates. That helps, but it does not answer the question.
 
 ---
 
-## Why the same shape fits an enterprise
+## A transfer hypothesis, not a claim
 
-I did not design the lab to model a company. It came out that way because the
-problems are the same problems at a smaller size, and a map built from the
-problems keeps its shape when the size changes.
+I did not design the lab to model a company. The problems rhyme at a smaller
+size, so I wonder whether the map transfers. I hold that as a hypothesis.
 
-Take the lab's pieces in turn. My handful of services for identity, secrets,
-certificates and deploys is the shared services team of a larger
-organisation. The agent corridor is the API gateway and policy layer that
-platform teams build to stop every product team re-solving access control. The
-Factory is the delivery capability: the people and automation who turn a goal
-into a reviewed change. The applications are the products that other people
-use. Governance as code is what compliance, architecture and security
-functions try to be when they work well: rules written down, typed, versioned,
-and stating how they are enforced.
+Read across, my handful of services for identity, secrets, certificates and
+deploys looks like the shared services of a larger organisation. The corridor
+looks like the gateway and policy layer platform teams build. The Factory looks
+like a delivery capability. Governance as code looks like what compliance and
+architecture functions try to be: rules written down, typed, versioned, and
+stating how they are enforced.
 
-The parallel is honest in one direction and strained in another. It is honest
-that the questions line up. Who may do this, who decided, what changed, and how
-would I know if a rule had stopped applying are the same questions at any
-size. It is strained in that my lab has one operator who is also the platform
-team, the compliance function and the user. The roles are real in the map and
-fictional in the staffing. When I say "a person approves" I mean one person,
-and that makes my approvals faster and my disagreements rarer than any
-organisation could hope for.
+The limits sit right beside it. There is one operator, who is also the
+platform team, the compliance function and the user. There is no tenant
+isolation. There is no cost model. There is no baseline comparison against a
+simpler setup, so I cannot say the map beats a plain pipeline with good
+discipline. The roles are real in the map and fictional in the staffing.
 
-I find the map useful for this reason and no stronger one. It is a way to ask
-of an enterprise whether each block exists, who owns it, and whether the
-seams between them are real. I suspect many organisations have the
-platform and the applications, are building a delivery capability, and may have
-governance as documents rather than as code. That last gap is the one the map
-makes visible most quickly.
+Nor is the map new. Most of its parts are familiar: a pipeline, shared
+services, a gateway, policy in git. The question it tries to answer is a
+narrower one. How much authority should I give an actor that is unreliable,
+how do I verify the grant, and how do I take it back?
 
 ---
 
@@ -220,16 +245,17 @@ makes visible most quickly.
 The map has not been tested against scale, and I would be misleading you if I
 implied otherwise.
 
-A one-person lab cannot prove multi-tenant load. I have never had two teams
-contend for the same corridor, or a thousand sessions at once, or a noisy
-neighbour. The corridor is designed for identities and scopes, and I have
-exercised it with a few. Whether the design holds when the identities are
-numerous and adversarial is open.
+There is also no published mission record: no figures for rework,
+interventions or cost, and no adversarial test of the controls.
 
-It cannot prove a cost model. I know roughly what the lab costs me to run. I
-do not know what a block costs per team, per request or per month in a setting
-where somebody has to justify the number. A map tells you where responsibilities
-sit, and says nothing about what they cost.
+A one-person lab cannot prove multi-tenant load. I have never had two teams
+contend for the same corridor, or a noisy neighbour. I have exercised the
+corridor with a few identities. Whether it holds when they are numerous and
+adversarial is open.
+
+It cannot prove a cost model or a gain over a simpler baseline. I know roughly what the lab costs me to run. I
+do not know what a block costs per team or per month where somebody has to
+justify the number.
 
 It cannot prove organisational change. The hardest part of the four-block idea
 in a real company is not technical. It is getting a delivery team, a platform
@@ -244,10 +270,8 @@ enforcement layers are still in shadow, and the map does not turn a shadow
 layer into a blocking one. A map is a claim about structure. It makes no claim
 that every box is finished.
 
-A map can also go stale like any document. The version I trust is the one the
-other tools are checked against, so that something complains when the lab
-changes and the map does not. I am not sure I meet that standard everywhere.
-The cockpit in [The Control Room](19-the-control-room.md) is one place I try
+A map can also go stale like any document. I am not sure something complains
+everywhere when the lab changes and the map does not. The cockpit in [The Control Room](19-the-control-room.md) is one place I try
 to keep the map honest, by showing how the parts connect.
 
 ---
