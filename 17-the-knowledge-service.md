@@ -163,8 +163,7 @@ reader, truthfully, that the service is the only place it exists.
 
 This is the split the [four blocks](14-four-blocks.md) make at a larger scale.
 The knowledge service is where governance is stored and served. The corridor is
-where it bites. I described the corridor in [The Trust Plane](03-the-trust-
-plane.md), and the two are meant to meet at the rule: the service says what the
+where it bites. I described the corridor in [The Trust Plane](03-the-trust-plane.md), and the two are meant to meet at the rule: the service says what the
 rule is, the corridor decides whether this call breaks it.
 
 ---
