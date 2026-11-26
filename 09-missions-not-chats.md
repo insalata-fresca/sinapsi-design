@@ -231,6 +231,91 @@ governance, not in the autonomy.
 
 ---
 
+## One mission, as recorded
+
+This is one record from the project ledger, not a benchmark. One run proves
+nothing about the next one.
+
+The mission was the first working slice of the control room, the decision
+inbox. Times are relative to the moment I accepted the design, T+0. At T+58
+minutes the first end-to-end walk ran in a test setup. One test decision was
+opened, shown, revised, decided, and a second answer to it was refused. It was
+then applied, with identical bytes at every layer, and it showed on a
+phone-sized screen 27 seconds after it was opened. That walk found eight flaws
+and four findings. At T+1 h 56 min a second walk ran on the fixed code.
+
+Overnight, independent review sessions read each piece. The four builds needed
+ten fix passes between them (two, three, two, three). The reviewers found two
+serious defects in the record layer and eleven points in the screens. At
+T+12 h 39 min everything was merged. A third walk on the merged code passed 27
+screen checks and failed 3. A follow-up fixed those and merged at T+13 h 47 min.
+At T+16 h 49 min the slice was live and reading real questions.
+
+I intervened four times. I accepted the design at T+0, said "proceed to
+completion" at T+9 h 50 min, and said to go faster at T+16 h 15 min. I also
+answered one open question 8 h 45 min after it was asked.
+
+Three things were left open. The history could still be rewritten by one
+database role. The work record cannot tell which session wrote an entry. No
+physical phone was used in the checks. The ledger records no model cost and no
+operator minutes, so I cannot say what this mission cost, and there is no
+simpler baseline to compare it with. The full record is on
+[the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html).
+
+---
+
+## A design: how I would measure it
+
+This section is a design only. I have not run it, and there are no results.
+
+The question is whether orchestration with missions, a context bundle,
+verification on return and an independent review session produces better
+accepted changes than one capable agent in a sandbox with continuous
+integration and a human review, and at what cost.
+
+There are two arms. The baseline is one agent, one sandbox, the repository's
+own tests, and a human who reviews the diff. The Factory arm is an
+orchestrator, bounded missions, verification on return and an independent
+review session, followed by the same human gate. Both arms would get the same model,
+the same tools, the same repository state and the same time budget.
+
+The task set is fixed in advance and drawn from real past work, in three kinds:
+a contained bug fix, a change that spans several services, and an operational
+change with a liveness requirement. Each task has a written definition of done.
+I would include tasks I expect to be hard, and I would keep the ones that stall
+or fail in the results.
+
+Per task, I would record:
+
+- accepted or not;
+- scope violations, meaning anything touched outside the task's stated scope;
+- rework rounds before acceptance;
+- defects found after acceptance, within a set window;
+- operator minutes, wall time and model cost;
+- for the Factory arm, the share of cost spent on orchestration and review
+  rather than building.
+
+Several things would guard against fooling myself. The person judging
+acceptance would
+not know which arm produced the change. Each task would run more than once per arm,
+because runs vary. The task list and the measures would be written down before any
+run. Results are reported with the failures.
+
+Two outcomes would change my mind. If the baseline matches the Factory on
+acceptance and defects for contained tasks, the orchestration is overhead there
+and should be reserved for the wide and the operational tasks. If the review
+session rarely finds what the human gate would not, it is not earning its cost.
+
+A second, separate check is for the controls rather than the agents. I would
+build a set of inert fixtures: requests that must be refused and requests that
+must pass. They run against the gateway and the hooks, and the report counts
+false allows and false denials. That is a small adversarial test of the
+controls. Fixtures now exist for two hooks and none for the gateway.
+
+Status again: design only, not run.
+
+---
+
 ## What I'm learning in the lab
 
 Honest things, first-person, from doing this rather than describing it:
@@ -250,7 +335,7 @@ Honest things, first-person, from doing this rather than describing it:
 - **Component-proven is not mission-proven.** I can verify every piece in
   isolation and still not have proved the loop runs end-to-end on a real job.
   Only running it for real closes that gap, and it's wider than it looks. I
-have no published record of a mission's rework, my interventions or its cost,
+have one published mission record, with timings and rework but no cost,
 and no comparison against a simpler baseline: one sandboxed agent with CI and a
 human review. Such a comparison would report task success, scope violations,
 rework, operator minutes, wall time and model cost per accepted change,

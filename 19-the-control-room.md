@@ -72,8 +72,10 @@ The first is **recording** the approval: a typed decision, with the person who
 gave it. That part is a record, and it can explain a decision later. The second
 is **authorising one particular request** with it: the approval names the exact
 thing the card described, and nothing else. The third is **consuming** that
-authorisation so it cannot be used again. Single use is a reviewed rule in my
-lab, not a mechanism, and I cannot name the check that refuses a second use.
+authorisation so it cannot be used again. In a recorded test walk, a second
+answer to the same question was refused by the record. Single application of an
+approval is still a rule in my lab, not a mechanism, and I cannot name the
+check that refuses a second use of it.
 
 The design should handle three cases, and I have not shown that it does. If the
 target changes after approval, the approval should no longer match and the
@@ -238,6 +240,68 @@ Deciding happens in the inbox, as a card with evidence, and everything that
 changes the system goes through the governed path that the decision unlocks.
 A generic edit screen is a way around that path, and a convenient one is the
 most dangerous kind.
+
+---
+
+## A design: an approval that can be used once
+
+This section is a design only. None of it is built.
+
+An approval would be a grant with five parts: who approved it, which agent
+identity may use it, the exact target and action (kept as a digest of the
+request), an expiry, and a single-use marker. The gateway would consume the grant,
+not the agent. When a request matched, the gateway would mark the grant used in the
+same step in which it lets the call through, so a retry finds no grant.
+
+The three hard cases then have fixed outcomes. If the target changed after
+approval, the digest would no longer match, the call would be refused and a new
+card would be
+opened. If the approval expired, the call would be refused and a new card opened.
+If execution failed halfway, the grant would be spent anyway. The outcome record
+would show the partial change, and a retry would need a new approval. That last outcome is
+deliberate: a half-finished action is exactly the case where I want a person to
+look again, not a machine to try once more under an old yes.
+
+The cost is more cards. Whenever the world moves between the question and the
+act, I am asked again. That is the price of an approval that means one thing.
+I would rather answer a repeated card than discover that one answer had quietly
+authorised something I never saw.
+
+Today none of this exists. Single application is the reviewed rule described above, and
+the bridge that would carry a request to me records it and executes nothing.
+This is a design, and the stale-target, expiry and partial-failure cases are the
+tests it would have to pass.
+
+---
+
+## A design: checking the same answer all the time
+
+This is also a design only. Today the same-answer check runs on demand.
+
+The first change is when it runs: on a schedule, and after every change to
+either side, the cockpit's read path or the agent's tool.
+
+The second is that the covered set is declared. It is a list of questions, and
+each entry names the permission level and the freshness window under which the
+two answers must match. A question not on the list is visibly not covered,
+instead of silently assumed fine.
+
+The third is that a difference is classified before it alarms. A difference explained by scope or redaction would be expected. A difference explained by
+freshness means wait and check again. Only an unexplained difference raises an
+alarm.
+
+The fourth is that the check must be able to fail visibly. Every pass would include a
+test question with a deliberately planted difference. A pass that does not catch
+the planted difference is itself an alarm, because it means the check can no
+longer see.
+
+The fifth is that silence is a signal. If the check has not run within its
+window, that alarms too, for the reason given in
+[The Decision Trail](12-the-decision-trail.md): an absent record has to be
+noticed, not read as good news.
+
+None of this runs. Whether the classification stays honest under real traffic
+is unproven.
 
 ---
 

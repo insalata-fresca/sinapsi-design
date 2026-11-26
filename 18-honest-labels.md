@@ -116,6 +116,13 @@ coverage.** Where a rule has a guarded part and an unguarded part, the guarded
 part says what guards it and the rest is marked honour system, in the same
 paragraph, so nobody has to scroll.
 
+I now have numbers for two of my own hooks ([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)). Fed sample tool calls as
+text, the credential hook blocked 5 of 5 calls it should block and passed 5 of 5
+it should pass, yet it blocked 0 of 6 other routes to the same damage. The
+protected-machine hook blocked 5 of 5 and allowed 4 of 4, and of 4 other routes
+it blocked 1. Both do what they say on the routes they know, and the rules they
+serve are wider. That is the sentence above, with two data points.
+
 A partial mechanism is also more dangerous to leave unlabelled than a missing
 one. A guard that covers one route produces a clean record on that route, and
 the clean record reads as evidence that the whole class of change is safe.
@@ -183,6 +190,13 @@ already see. Some are expensive, because the thing to be checked lives in a
 person's judgement. Some should stay honour system, because the cost of a
 mechanism would exceed the harm, and saying so plainly is a fine outcome. The
 labels let me have that argument with evidence instead of vibes.
+
+The first item I would move from honour system to mechanised is a person's
+approval of a rule change, bound to the exact revision that merges. Today
+nothing binds the approval to what merges, and that gap sits under every other
+rule, because a rule that can be rewritten unnoticed is only as good as its
+last edit. I sketch the design in
+[The Knowledge Service](17-the-knowledge-service.md); it is a design only.
 
 It also keeps me from a quiet form of cheating. If I want a rule to look
 stronger, the only honest way is to build the mechanism and change the label

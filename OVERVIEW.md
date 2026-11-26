@@ -27,45 +27,36 @@ problem as much as a modelling one.
 
 ---
 
-## The shape of the problem: two axes
+## The shape of the problem: three separate properties
 
-I model an agentic system on two axes, not one.
+I keep three properties apart, not one.
 
 **Autonomy** is how much the agent decides and does without a human in the
 loop, from suggesting a diff, to merging, to deploying and healing on its own.
 **Reach** is what an action can touch, and **accountability** is how completely
 it is attributable, reviewable and reversible. They are separate things: an
 agent can draft unattended with little reach, and a carefully reviewed action
-can still have a large blast radius. For the plot I fold reach and the controls
-that answer it into one axis, because *reach you can't account for isn't
+can still have a large blast radius. *Reach you can't account for isn't
 capability, it's exposure.* What decides the controls an action needs is its
 effect, not the stage it sits at.
 
-```
- autonomy
-   ^
-   |   (C) lose control          (D) the viable
-   |   high autonomy,                 frontier
-   |   thin accountability       autonomy and
-   |   fast, breaks the          accountability
-   |   things you can't see      climb together
-   |
-   |   (A) safe but inert        (B) over-governed
-   |   glorified autocomplete    heavy review, little
-   |                             autonomy: stalls
-   +-------------------------------------------> reach & accountability
-```
+| Action | Autonomy | Reach | What makes it accountable |
+|---|---|---|---|
+| An agent reads a private document unattended | High | Small, but a read can disclose what it contains | Enforced by the gateway: an identity not granted the tool cannot call it; secret paths are denied |
+| An agent opens a pull request | High | Reviewable diff, but opening it can trigger builds, previews and notifications | A written rule: code lands through a reviewed pull request |
+| A merge after an independent review | Medium | The main line and anything downstream that acts on a merge | A written rule: the session that built a change does not merge it |
+| A deploy with a tested rollback | High | Production, reversible under stated conditions | A written rule (blast-radius grading); the classifying layer is observed in shadow |
+| A deploy without a tested rollback | High | Production, effects not cheaply put back | The same: a written rule and a shadow layer, so nothing stops it |
+| Destroying a protected machine | Could be attempted unattended | Large, hard to undo | A hook blocks the routes it knows and passes other routes to the same damage |
 
-Three of the four corners are failure modes. The popular, dangerous one is
-**(C)**: an agent with production credentials and no reversible surface
-beneath it. The only durable place is **(D)**, on the diagonal. Because the
-blast radius compounds faster than the autonomy that caused it, staying there
-means building accountability *ahead* of autonomy, not after. The keystone
-essay is **[the manifesto](00-agentic-delivery-manifesto.md)**.
+The table shows what a single line from low to high would hide: the two deploys are the same
+action with opposite risk, and the controls differ in kind, from a hook that
+blocks to a rule nothing enforces. The stage number alone does not tell you the
+risk. The keystone essay is **[the manifesto](00-agentic-delivery-manifesto.md)**.
 
 ## The path: stages, and the one inflection that matters
 
-Climbing the diagonal happens in **stages**: the agent reads and drafts, then
+Autonomy is granted in **stages**: the agent reads and drafts, then
 opens a pull request, then merges to the main line, then **deploys**, then
 operates a fleet. Up to the deploy the surface is usually reversible, because
 git gives you undo for free, though a read can disclose and a pull request can
@@ -229,15 +220,18 @@ person approves changes to the rules are rules, not mechanisms; nothing binds
 an approval to the exact revision that merges. I am the only human operator,
 so "independent" always means a different session or model.
 
-**Not measured or tested:** there is no published mission record (rework,
-interventions, cost), no adversarial test of the controls, no prompt-injection
-test, and no comparison against a simpler baseline.
+**Not measured or tested:** one mission record is published, with timings and
+rework but no cost. Two hooks pass their fixtures and are narrower than the
+rules they serve. A six-run prompt-injection pilot found no session that
+followed a planted instruction, which tests the model and not the gateway.
+There is still no comparison against a simpler baseline and no adversarial test
+of the gateway itself ([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)).
 
 ---
 
 ## The operating discipline: three rules
 
-Holding all of it on the diagonal takes a discipline I state as three rules.
+Matching accountability to autonomy takes a discipline I state as three rules.
 
 **Governance is always on, but tailored to the stage.** Early steps should be
 human-gated, because volume is low and human judgement is the cheapest reliable
@@ -273,8 +267,8 @@ system where a human sets intent and bounds, then spends attention only on the
 few decisions that are genuinely irreversible or out of scope, and trusts the
 rest because the rest runs on a surface built to make that trust rational. I
 don't know how far that goes. I have not yet measured it the way it needs
-measuring: what I still owe is a mission record and an adversarial test of the
-controls, and honest labels on what runs and what is still a design.
+measuring: what I still owe is a comparison against a simpler baseline, cost figures and
+an adversarial test of the gateway, and honest labels on what runs and what is still a design.
 
 ---
 

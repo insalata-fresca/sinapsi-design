@@ -147,9 +147,11 @@ untrusted diff carrying a payload, a request shaped like a permitted one but
 not) at the live decision path and asserts it still says no. It would re-run
 on a schedule, so the day a refactor widens what gets through, the probe
 notices before a real adversary does. Status: design only. I have no
-adversarial test of the controls and no prompt-injection test today, and what
-I believe about the gateway's denials comes from reading how it is built, not
-from attacking it.
+adversarial test of the gateway itself. Two hooks were fed fixtures (they blocked what they know and missed most other
+routes) and a six-run
+injection pilot found nothing, but that tests the model, and what I believe
+about the gateway's denials comes from reading how it is built and from a few
+real denials in the audit stream, not from attacking it ([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)).
 
 ---
 
@@ -180,8 +182,8 @@ and watched is not. Status: design only. I have no escalation-rate target.
   what I think the next layer should be, and I may be wrong about it.
 - **I have no evidence the ledger would beat something simpler.** A plain,
   hand-kept list of what may auto-proceed might do the same job with far less
-  machinery. I have not compared the two, and there is no published record of
-  rework, interventions or cost that would let anyone check.
+  machinery. I have not compared the two. One mission record is published, with no
+  cost, so it cannot settle the comparison.
 - **One operator limits every independence claim.** A second session or model
   catches errors the first one makes. It cannot stand in for a second
   accountable person, and I would be overstating it to say otherwise.

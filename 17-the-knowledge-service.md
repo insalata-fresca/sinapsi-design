@@ -113,8 +113,9 @@ a model from treating retrieved text as a command, and I do not rely on the
 label. What bounds the damage of a wrong or hostile lesson is the set of
 controls that still apply if the model is fooled. The identity can only call
 the tools it was granted. Secret paths cannot be read. Two destructive actions
-are blocked by hooks. I have not tested any of this adversarially, so I treat
-the bound as a design claim, not a result.
+are blocked by hooks. A six-run pilot found no session that followed a planted
+instruction, but that tests the model and not the gateway, so I treat the bound
+as a design claim, not a result ([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)).
 
 **Ratification** is how knowledge binds. A change to governance is a reviewed
 change, proposed like any other change and read by an independent session,
@@ -257,6 +258,50 @@ reading a live view and a person reading a screen are meant to read the same
 definition. To be plain about status: the Data Spine is a design study and does
 not run in the lab, and the meaning domain is the least proven part of this
 whole essay.
+
+---
+
+## A design: binding approval to the revision
+
+This section is a design only. Nothing in it exists in my lab.
+
+The gap is one I have already admitted. A person approves a change to the
+rules, but nothing binds that approval to the exact revision that merges. A
+reviewing session and a merging session could, in principle, change their own
+rules. What stands against that today is the written rule and the audit record.
+
+The property I want is narrow: a rule change can only merge if a person
+approved that exact content.
+
+The mechanism, in outline, has four parts. The approval would be a signed statement
+over the content hash of the proposed change, made by the person on a device
+the agents do not control. The merge step would compute the hash of what is about to
+merge, verify the statement against it, and refuse on any mismatch. Any
+edit after approval would change the hash, so it would void the approval
+without anyone
+having to notice. And the approval would carry an expiry and could be used once, so a
+stale or replayed statement is worth nothing.
+
+It would apply to the governance domain only, the one binding domain. That keeps
+it cheap: ordinary code keeps the lighter rule, a reviewed pull request, and
+only the changes that can rewrite the rules pay for the extra step.
+
+It would not solve three things. A person can approve something they did not
+understand, and a hash proves what was approved, not that it was read. The
+approval device can be compromised, and then the signature means nothing. And a
+rule can be weakened without touching its text, by changing the code that
+enforces it. So the enforcing code has to sit inside the protected set too, or
+the design guards the sentence and leaves the lock open.
+
+Before trusting it I would test it with inert fixtures, changes that cannot do
+harm if the check fails. Four must be refused: a change edited after approval,
+an expired approval, an approval used a second time, and an approval issued for
+a different change. One genuine change, approved and unmodified, must pass. A
+verifier that passes the fifth and refuses the other four has earned a first
+measure of trust, and no more.
+
+Again, this is a design only. I have not built it, and I do not claim that it
+works.
 
 ---
 

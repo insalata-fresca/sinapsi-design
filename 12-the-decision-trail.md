@@ -273,8 +273,9 @@ decision envelope, a read-only surface that renders the live chain, a demo mode
 that shows the shape without any live system behind it. It is unfinished, and
 the thinking is ahead of the code. There is a curated public snapshot of some
 of the code, which shows the contracts and not a deployment. I also have no
-adversarial test of these controls yet, so "the gate says no" is, for now, a
-claim I have read in code and not one I have attacked.
+adversarial test of the gateway itself. The audit stream does hold real denials
+of an identity with no grant for a tool, but "the gate says no" has not been
+attacked ([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)).
 
 ---
 

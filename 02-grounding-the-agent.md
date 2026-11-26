@@ -128,7 +128,7 @@ exactly what erodes in a long session. Far stronger is to have the harness *do
 the fetch itself* and hand the agent the content. Its only remaining job is to
 act on truth it already has, not to remember to go get it. Text injected this
 way, like anything retrieved or captured, is data and not an instruction, and I
-have not tested that boundary adversarially. You've moved the
+have tested that boundary only with a six-run pilot, which tests the model. You've moved the
 reliability from the model's discipline (unreliable) to the system's
 construction (reliable).
 

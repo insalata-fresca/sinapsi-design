@@ -267,7 +267,7 @@ you don't add a rule it can't enforce: you give the agent an index that
 *contains only the safe data*, so a query for anything else returns nothing
 because the rows simply aren't there. The corpus is the boundary. Text that comes
 back from such a corpus, or that a session captures, is data and not an
-instruction, and I have not tested that boundary adversarially.
+instruction, and I have tested that boundary only with a six-run pilot, which tests the model.
 
 The same mechanism scopes knowledge. Personal knowledge, the private data
 about one person, is held by the knowledge service under that person's

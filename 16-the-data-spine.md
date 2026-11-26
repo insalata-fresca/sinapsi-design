@@ -25,9 +25,8 @@ My motto for it is three short verbs: publish once, keep it current, serve it.
 
 ## Where the copies come from
 
-Every example in this essay is illustrative and invented. Think of a public
-library with members, loans, returns and several branches. Nothing here
-describes a real system.
+The examples are invented: a public library with members, loans, returns and
+several branches.
 
 The starting point is ordinary. Each application owns its data. The lending
 system has its tables, the returns system has its own. When a third
@@ -90,10 +89,9 @@ subscribes to both streams, joins them, and keeps the running result in its own
 local store. That is a long, stateful computation: it has to survive restarts,
 handle events that arrive late or out of sequence, and stay correct as the
 rules change.
-Written once, it is fine. Written again in each application, by different
-people, it becomes a new family of copies. The estate has traded copies of raw
-data for copies of derived state, and the derived copies are harder to spot
-because each one looks like a feature.
+Written again in each application, by different people, it becomes a new
+family of copies. The estate has traded copies of raw data for copies of
+derived state, which are harder to spot because each looks like a feature.
 
 So streams alone are not enough. The state that sits between "an event
 happened" and "an application needs an answer" still has no home.
@@ -151,10 +149,9 @@ why this is a separate door.
 Analytics would run queries at scale against the analytical plane. It wants to
 scan a great deal of history cheaply, and it does not mind waiting a little.
 
-Four ways in, one set of published facts. The aim of keeping them tied to the
-same spine, rather than four separate systems, is that readers start from the
-same input. Whether "overdue" then means one thing everywhere is a question
-about meaning, and the next section takes it up.
+Four ways in, one set of published facts, so readers start from the same
+input. Whether "overdue" then means one thing everywhere is a question about
+meaning.
 
 ---
 
@@ -239,12 +236,69 @@ to rebuild a view from them, and what happens to a view when its rules change.
 
 ---
 
+## Against two smaller designs
+
+This section is analysis on paper, not a result: I have not built any of this. Take
+one need: which loans are overdue, for which members, right now, and how has
+that changed over the year. Three designs could answer it. In the smallest,
+each application keeps its own database and publishes changes through an outbox
+to whoever asks. In the second, one job recomputes the overdue view every few
+minutes from the source systems. The third is the Data Spine as described here.
+
+| | Outbox per application | Refreshed shared view | Data Spine |
+|---|---|---|---|
+| Freshness | as fresh as each consumer's own join | one refresh interval behind | would follow each event |
+| Late or duplicate event | each consumer dedupes and reorders | corrected at the next run | needs idempotent upserts |
+| Change of rule | every consumer rebuilds alone | edit one job, rerun | new version, replay |
+| Recovery | each consumer resyncs | rerun the job | replay, if events were kept |
+| Moving parts | few at first, more per consumer | one job, one store | streams, contracts, state, landing |
+| Consumers two and three | each writes its own join | read the view | read a view or stream |
+
+Take a return recorded after the overdue notice went out. In the outbox design
+the notice service and the desk screen each see the return when they see it,
+and each must cope on its own. In the refreshed view the next run simply gets
+it right, but the notice already sent was based on the stale answer. In the
+Data Spine the return would update the view at once, and a consumer reading
+the stream could send a correction, though only if someone writes that rule.
+No design unsends a notice. A duplicated event is harmless in the second
+design, because it recomputes from source, and would be harmless in the third
+only if every update is idempotent.
+
+Now the library redefines "overdue". In the first design every consumer edits
+its own logic and rebuilds its own state. In the second the owner edits one
+job and waits for a run. In the third the owner would publish a new version of
+the definition and replay retained events to rebuild the view, which is the
+step I understand least. Recovery after an outage follows the same pattern: a
+resync per consumer, a rerun, or a replay whose length depends on how much was
+kept.
+
+The smaller designs win when there are few consumers, when minutes of
+staleness are tolerable, when one team owns everything, and when the rules
+rarely change. For a small library, the first or second design is the right
+answer and the Data Spine is too much: it adds the most parts to operate for
+a problem that does not need them.
+
+Four conditions would tip it the other way. Many consumers want the same
+facts, so the join is written once instead of many times. Agents act on current
+state, so a view that is minutes old is a wrong answer and not an
+inconvenience. Several teams would otherwise each rebuild the same derived
+state. And the rules change often enough that rebuilding by hand is the main
+cost.
+
+This is reasoning, not measurement. Before defending the larger design to a
+sceptic I would need three numbers. First, the staleness the consumers can
+actually tolerate, per consumer, since that decides whether a refreshed view is
+enough. Second, the number of consumers at which a shared view pays for its
+own operation. Third, the cost of a full rebuild after a rule change, in time
+and in effort, for each design.
+
+---
+
 ## What I'm learning in the lab
 
-Honest things, again, with the first one repeated on purpose: **this design
-does not run in my lab yet.** It is under validation. What I have is reasoning,
-and the things the rest of my lab has taught me about similar problems. What
-follows is what I have not proven.
+**This design does not run in my lab yet.** What I have is reasoning, and what
+the rest of my lab has taught me about similar problems. What follows is what I
+have not proven.
 
 - **Latency and the cost of the guarantee.** I do not know what exactly-once
   costs in practice for the flows I would care about. I have an argument, not a
@@ -260,20 +314,12 @@ follows is what I have not proven.
 - **How long history stays replayable.** Replay is only as good as what was
   kept. Keeping everything is expensive and keeping little makes rebuilds
   impossible.
-- **No comparison against a smaller design.** I have not compared this design
-  with something simpler, for example an application-owned database fed by an
-  outbox, or a periodically refreshed view. Such a comparison would have to
-  measure late and duplicate events, what a rule change and a rebuild cost,
-  freshness, recovery time and operating cost. It would also have to name which
-  workload would justify streaming and shared materialisation at all. Until
-  then the smaller design may be the better one, and I do not know.
+- **The comparison is on paper only.** The section above reasons about two
+  smaller designs. It measures nothing, and the three numbers it names are
+  still unknown.
 - **The meaning layer.** I believe agents need it. I have not shown that it
   makes them more accurate, and I would not claim it until I can compare the
   same questions with and without it.
-
-The lesson from the rest of my lab applies here too: a design that reads
-well is not evidence that it works. Until something runs and I can look at it,
-this stays a study.
 
 ---
 

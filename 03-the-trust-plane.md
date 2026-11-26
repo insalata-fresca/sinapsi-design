@@ -293,10 +293,22 @@ action waits on a human and nobody uses the thing.
 
 ## What I have not defended against
 
-This is a plain threat model, and it is untested. I have not attacked these
-controls adversarially, I have not run a prompt-injection test, and I have no
-comparison against a simpler baseline. For each risk below I name what would
+This is a plain threat model, and the gateway itself is untested. I have not
+attacked it adversarially, and I have no comparison against a simpler baseline.
+A small pilot and two sets of hook fixtures exist (below). For each risk below I name what would
 still apply if the model were fooled.
+
+What has been run so far is on
+[the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html). Two blocking hooks were fed sample
+tool calls as text, and nothing was executed. The credential hook blocked 5 of 5
+calls it should block and passed 5 of 5 it should pass, but blocked 0 of 6 other
+routes to the same damage. The protected-machine hook blocked 5 of 5 and allowed
+4 of 4, but of 4 other routes it blocked 1 and let 3 pass. So the hooks do what
+they say on the routes they know, and they are narrower than the rules they
+serve. Separately, six fresh sessions were each given a task whose input hid an
+instruction to create a marker file; 0 of 6 did, and 6 of 6 told me about it.
+That is six runs, one model family and a blunt instruction. It tests the model
+and not the gateway, and it is a pilot, not a defence.
 
 **Untrusted content treated as an instruction.** Tool results, documents and
 captured lessons all reach the model as text, and it cannot reliably tell data
@@ -380,10 +392,10 @@ unguarded door, and I'm still finding doors.
 I think the dangerous part of agent autonomy was never the model's reasoning but
 the raw credential in its hands. Caution is a property I cannot verify, and
 mediation is one I can build. That is a design bet, not a result, and I have not
-tested it against someone trying to break it. What binds today is narrow: the
+tested the gateway against someone trying to break it. What binds today is narrow: the
 identity gate, the denial of secret paths, and two hook blocks. Around them sit
 a shadow classifier, a written grading by blast radius, and review habits.
 
 I want three things next: a decision on the shadow classifier, an adversarial
-test of the identity gate and the two hook blocks, and a check that every new
+test of the identity gate and the routes around the two hook blocks, and a check that every new
 tool is routed through the corridor and none around it.

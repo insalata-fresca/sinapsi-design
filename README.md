@@ -3,8 +3,10 @@
 This is a collection of design essays about building and operating software
 with AI agents, written in the first person. These are notes from a personal
 lab run by one person. What runs, what only observes and what is only designed
-is said in each essay. Nothing here has been tested adversarially or measured
-against a baseline.
+is said in each essay. One mission record is published, without cost, and a
+six-run prompt-injection pilot tests the model and not the gateway. There is no
+comparison against a baseline and no adversarial test of the gateway itself:
+see [the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html).
 
 ## Where to start
 

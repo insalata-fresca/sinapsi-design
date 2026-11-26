@@ -245,8 +245,9 @@ how do I verify the grant, and how do I take it back?
 The map has not been tested against scale, and I would be misleading you if I
 implied otherwise.
 
-There is also no published mission record: no figures for rework,
-interventions or cost, and no adversarial test of the controls.
+One mission record is published, with timings and rework but no cost
+([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)). There is no adversarial test of the gateway itself, and a six-run
+injection pilot tests the model, not the gateway.
 
 A one-person lab cannot prove multi-tenant load. I have never had two teams
 contend for the same corridor, or a noisy neighbour. I have exercised the

@@ -37,52 +37,37 @@ not read autonomy off a stage number or off how many approvals sit in front of
 an action. I ask what the action can *do*, and which *controls* sit between the
 action and that effect.
 
-For the plot below I fold reach and the controls that answer it into one axis,
-because reach you can't account for isn't capability, it's exposure. Read the
-horizontal axis as "reach, together with the controls that match it", not as a
-single measured quantity.
+The trap is treating these as one dial, or as dials that rise together by
+themselves. They do not. Reach can be large where autonomy is low, and small
+where autonomy is high. And a control only counts if I can say how it applies:
+enforced by the gateway or a hook, observed in shadow (it records what it
+would decide and blocks nothing), or a written rule that nothing enforces.
+Here are six actions, each placed on the three properties separately.
 
-The trap is treating autonomy and those controls as independent dials. They
-have to move together, and the relationship is **non-linear**: small increases
-in autonomy demand disproportionately more control infrastructure, because the
-blast radius of an autonomous mistake compounds faster than the autonomy that
-caused it.
+| Action | Autonomy (runs without a person?) | Reach (what it can touch or disclose) | What makes it accountable |
+|---|---|---|---|
+| An agent reads a private document unattended | High | Small and bounded, but a read can disclose what it contains | Enforced by the gateway: an identity that is not granted the tool cannot call it, and secret paths are denied. What I grant is a judgement |
+| An agent opens a pull request | High | The diff is reviewable, but opening it can trigger builds, previews and notifications | A written rule: code lands through a reviewed pull request. Nothing checks it |
+| A merge after an independent review | Medium: a different session or model reviews, and I approve the plan | The main line, other people's work, anything downstream that acts on a merge | A written rule: the session that built a change does not merge it. Nothing enforces it, and there is one human operator |
+| A deploy with a tested rollback | High | Production, but reversible under stated conditions: a flag, a rollback I have exercised | The grading by blast radius is a written rule. The layer that classifies the call is observed in shadow |
+| A deploy without a tested rollback | High, the same as above | Production, with effects I cannot cheaply put back | The same: a written rule and a shadow layer, so nothing stops it |
+| Destroying a protected machine | An agent could attempt it unattended | Large and hard to undo | A hook blocks the routes it knows and passes other routes to the same damage (fixtures: 5 of 5 blocked, 1 of 4 other routes blocked) |
 
-```
- autonomy
-   ^
-   |   (C) lose control          (D) the viable
-   |   high autonomy,                 frontier
-   |   thin accountability       autonomy and
-   |   moves fast, breaks       accountability
-   |   things you can't see      scaled together
-   |
-   |   (A) safe but inert        (B) over-governed
-   |   low everything            heavy review,
-   |                             little autonomy
-   |                             stalls
-   +-------------------------------------------> reach & accountability
-```
-
-Three of the four corners are failure modes. **(A)** is a glorified
-autocomplete: safe and useless. **(B)** is the org that bolts six approval
-gates onto an agent and wonders why nobody uses it; it has accountability
-without autonomy, so it stalls. **(C)** is the dangerous one and the popular
-one: high autonomy on thin accountability: an agent with production
-credentials and no reversible surface beneath it. It is thrilling until the
-day it isn't.
-
-The only durable place to be is **(D)**: on the diagonal, moving both axes
-up together. Everything else either wastes the capability or courts the
-incident. The job of an agentic delivery system is to *stay on that
-diagonal as it climbs*, and because the curve is non-linear, staying on it
-means building accountability ahead of autonomy, not after.
+The table shows what a single line from low to high would hide. Autonomy is high in most rows, yet
+reach differs, and the controls differ in kind, from a hook that
+blocks to a rule I wrote down. The two deploys are the same action with the
+same autonomy and opposite risk, which a single line could not draw. So the
+stage number alone does not tell you the risk. I ask three things of each
+action: how much it decides unattended, what it can touch or disclose, and
+which control, of which status, stands in front of it. Accountability has to be
+built ahead of autonomy, not after, because the blast radius of an autonomous
+mistake grows faster than the autonomy that caused it.
 
 ---
 
 ## The stages
 
-Climbing the diagonal isn't smooth. It happens in **stages**, discrete
+Autonomy is granted in **stages**, discrete
 steps, each with its own character, its own dominant risk, and its own
 thing-that-must-be-true before you earn the next one. They are not evenly
 spaced; the complexity of each stage grows faster than the one before. The
@@ -92,7 +77,7 @@ action needs is its effect, which the stage only usually predicts.
 A sketch of how I stage it:
 
 ```
-reach & accountability →
+stages, in the order I usually grant them →
                                                       ┌────────────┐
                                                       │  S4: fleet │
                                           ┌───────────┤  operates  │
@@ -126,13 +111,13 @@ reach & accountability →
   incidents, heals. Reach is now continuous and ambient.
 
 The thing I want to mark, because everything in the next two sections hangs
-off it, is the **=== line at S3**. At the first deploy, effects usually stop
-being reversible by default. Before it, your worst case is "revert and
+off it, is the **═══ divider at S3**. At the first deploy, effects usually stop
+being reversible by default. Before it, the worst case is usually "revert and
 apologise." After it, a bad action can have already charged a customer,
 dropped a table, sent an email, or paged a region. The undo is no longer free,
 and sometimes there is no undo at all.
 
-I place the line at S3 because that is where it usually falls, not because
+I place the divider at S3 because that is where it usually falls, not because
 the stage number causes it. A deployment can be reversible under stated
 conditions: a flag that turns it off, a rollback I have actually exercised, a
 change that is idempotent. Then it behaves like S2. A merge that triggers an
@@ -246,8 +231,8 @@ and state the conditions under which it holds:
 feature flags, staged rollouts, fast rollback, idempotent operations, blue/
 green, and that engineered reversibility is the thing that lets autonomy
 keep climbing. The migration from human-gated to system-gated governance
-isn't a philosophy choice. It's forced by the geometry: past the inflection,
-the only way to keep both axes climbing together is to make reversibility,
+isn't a philosophy choice. Past the inflection, the only way to keep
+accountability matched to autonomy is to make reversibility,
 review, and scope properties the *system* is meant to provide, not chores the human
 performs.
 
@@ -278,9 +263,9 @@ theorising about it:
   written down the bounds, and I'm often embarrassed to find I hadn't.
   Most "the agent went rogue" stories are really "I never specified the
   scope" stories.
-- **The diagonal is a discipline, not a destination.** Every time I add
+- **Matching accountability to autonomy is a discipline, not a destination.** Every time I add
   autonomy, something in me wants to skip the matching accountability work
-  because the demo already works. That gap is exactly corner (C). The work
+  because the demo already works. That gap is where the incident comes from. The work
   is boring and it is the whole job.
 - **The failure that surprised me most was over-caution, not recklessness.** I
   braced for the agent doing something rash; what I actually got, more often, was
@@ -313,10 +298,11 @@ theorising about it:
 
 I'm building a reference implementation of these ideas as I go. There is a
 curated public snapshot of some of the code, which shows the contracts and not
-a deployment. I have not published a mission record (rework, interventions,
-cost), and I have not run an adversarial test of the controls, a
-prompt-injection test, or a comparison against a simpler baseline. The thinking
-is ahead of the evidence.
+a deployment. One mission record is published, with timings and rework but no
+cost. A six-run prompt-injection pilot found no session that followed a planted
+instruction, which tests the model and not the gateway. There is still no
+comparison against a simpler baseline and no adversarial test of the gateway
+itself ([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)). The thinking is ahead of the evidence.
 
 ---
 
@@ -333,13 +319,13 @@ invariant as the stakes rise, and the discipline to advance only when the
 evidence, not the calendar, says you've earned it.
 
 The endgame I'm working toward isn't "the agent does everything." It's a
-system where autonomy and accountability have climbed the diagonal together
+system where autonomy and accountability have grown together, action by action,
 to the point that a human sets intent and bounds, and then *spends their
 attention only on the handful of decisions that are genuinely irreversible
 or genuinely out of scope*, and trusts the rest, because the rest runs on a
 surface built to make trust rational.
 
 That's the lab's question, restated as a goal. I don't know exactly how far
-up the diagonal it goes. What I still owe is a mission record and an
-adversarial test of the gateway, so that the next stage is decided on
+that can go. What I still owe is a comparison against a simpler baseline, a
+cost figure and an adversarial test of the gateway, so that the next stage is decided on
 measurements and not on my confidence.

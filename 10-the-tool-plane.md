@@ -360,9 +360,10 @@ A few honest things, from building this rather than theorising about it:
   that can't alarm on *a capability going quiet* can't see them at all.
 
 There is a curated public snapshot of some of the tool-server code. It shows
-the typed contracts and the input validation, not a deployment. I have also not
-tested any of this adversarially, including against prompt injection through
-tool results, and I have not compared it with a simpler baseline.
+the typed contracts and the input validation, not a deployment. A six-run pilot hid
+an instruction in a tool's output and no session followed it, but that tests the
+model and not the gateway ([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)). There is no adversarial test of the gateway
+itself and no comparison with a simpler baseline.
 
 ---
 
