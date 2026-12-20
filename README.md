@@ -20,11 +20,20 @@ Each essay is the *thinking*, not the tooling: a principle, the design
 rationale behind it, the tradeoffs, and what I am still learning. Examples are
 invented or generalised from my own lab, and none identifies a real system.
 
-The public code repository,
-**[sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp)**, is a curated
-snapshot of some of the tool servers. It can show typed tool contracts and input
-validation for a few adapters. It cannot show that anything is deployed, or that
-a control binds.
+The December 2026 site notes cover [private memory](https://sinapsi.insalata-fresca.ch/cervello.html),
+[personal files](https://sinapsi.insalata-fresca.ch/personal-data.html),
+[Go and C#](https://sinapsi.insalata-fresca.ch/go-vs-csharp.html) and
+[the field audit](https://sinapsi.insalata-fresca.ch/canon-field-audit.html).
+
+I have prepared code snapshots for [sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp),
+[sinapsi-knowledge](https://github.com/insalata-fresca/sinapsi-knowledge),
+[sinapsi-factory](https://github.com/insalata-fresca/sinapsi-factory),
+[sinapsi-live](https://github.com/insalata-fresca/sinapsi-live),
+[sinapsi-sshgw](https://github.com/insalata-fresca/sinapsi-sshgw),
+[cervello](https://github.com/insalata-fresca/cervello) and
+[personal-documents](https://github.com/insalata-fresca/personal-documents).
+You can read the contracts and see how a reader handles a file. The code
+alone cannot tell you what runs or which controls bind in my lab.
 
 **If you read only three:**
 [The Trust Plane](03-the-trust-plane.md) (the corridor, and what is and is not
@@ -89,12 +98,18 @@ provisional and opinionated rather than settled.
   domains.
 - 16. [The Data Spine](16-the-data-spine.md): a design study, publish once,
   keep it current, serve it.
+- 21. [The Private Memory Plane](21-the-private-memory-plane.md):
+  why I keep a name suggested by a recording out of the graph until I have listened.
+- 22. [The Personal Data Vault](22-personal-data-vault.md):
+  what I gave up to recover one document with a copy command.
 
 ### Practice
 
 - 14. [Four Blocks](14-four-blocks.md): a map for running agents like a
   platform.
 - 20. [Field Lessons](20-field-lessons.md): what running it taught me.
+- 23. [Go and C# After Delivery](23-go-and-csharp-after-delivery.md):
+  how I managed to reverse a comparison by changing which tasks I counted.
 
 ---
 
@@ -106,5 +121,7 @@ than a product. Examples are invented or generalised from my own lab, and none
 identifies a real system.*
 
 ---
+
+I used AI assistance in drafting essays 21 to 23 and updating the indexes.
 
 Essays licensed under [CC BY 4.0](LICENSE).

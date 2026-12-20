@@ -199,6 +199,25 @@ it taught me is in **[Field Lessons](20-field-lessons.md)**.
 
 ---
 
+## Two boundaries and a measurement
+
+I can give a program enough access to read a document without giving it
+the right to correct the original. I find it harder to do the same for a
+piece of knowledge. If a program guesses who spoke and I save the guess,
+it can come back as evidence the next time I ask. I ran into much the same
+difficulty trying to say what a shorter CI run told me about a language.
+
+- **[The Private Memory Plane](21-the-private-memory-plane.md)**. Why I keep a name suggested by a recording out of the graph until I have listened.
+- **[The Personal Data Vault](22-personal-data-vault.md)**. What I gave up to recover one document with a copy command.
+- **[Go and C# After Delivery](23-go-and-csharp-after-delivery.md)**. How I managed to reverse a comparison by changing which tasks I counted.
+
+The December 2026 site notes cover [private memory](https://sinapsi.insalata-fresca.ch/cervello.html),
+[personal files](https://sinapsi.insalata-fresca.ch/personal-data.html),
+[Go and C#](https://sinapsi.insalata-fresca.ch/go-vs-csharp.html) and
+[the field audit](https://sinapsi.insalata-fresca.ch/canon-field-audit.html).
+
+---
+
 ## What is enforced today
 
 **Enforced by code.** The gateway decides which identity may call which tool,
@@ -275,7 +294,16 @@ an adversarial test of the gateway, and honest labels on what runs and what is s
 *These essays are deliberately de-positioned: a personal engineering lab and a
 way of thinking, not a product or anyone's roadmap. They contain no employer or
 client material. Examples are invented or generalised from my own lab, and none
-identifies a real system. A curated public snapshot of some of the code is at
-[sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp); it shows typed
-contracts and input validation, not a deployment, and it is not a mirror of a
-live system.*
+identifies a real system.*
+
+I have prepared code snapshots for [sinapsi-mcp](https://github.com/insalata-fresca/sinapsi-mcp),
+[sinapsi-knowledge](https://github.com/insalata-fresca/sinapsi-knowledge),
+[sinapsi-factory](https://github.com/insalata-fresca/sinapsi-factory),
+[sinapsi-live](https://github.com/insalata-fresca/sinapsi-live),
+[sinapsi-sshgw](https://github.com/insalata-fresca/sinapsi-sshgw),
+[cervello](https://github.com/insalata-fresca/cervello) and
+[personal-documents](https://github.com/insalata-fresca/personal-documents).
+You can read the contracts and see how a reader handles a file. The code
+alone cannot tell you what runs or which controls bind in my lab.
+
+I used AI assistance in drafting essays 21 to 23 and updating the indexes.
