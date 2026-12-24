@@ -42,11 +42,11 @@ effect, not the stage it sits at.
 
 | Action | Autonomy | Reach | What makes it accountable |
 |---|---|---|---|
-| An agent reads a private document unattended | High | Small, but a read can disclose what it contains | Enforced by the gateway: an identity not granted the tool cannot call it; secret paths are denied |
+| An agent reads a private document unattended | High | Small, but a read can disclose what it contains | Enforced by the gateway: an identity not granted the tool cannot call it; known secret paths are denied |
 | An agent opens a pull request | High | Reviewable diff, but opening it can trigger builds, previews and notifications | A written rule: code lands through a reviewed pull request |
 | A merge after an independent review | Medium | The main line and anything downstream that acts on a merge | A written rule: the session that built a change does not merge it |
-| A deploy with a tested rollback | High | Production, reversible under stated conditions | A written rule (blast-radius grading); the classifying layer is observed in shadow |
-| A deploy without a tested rollback | High | Production, effects not cheaply put back | The same: a written rule and a shadow layer, so nothing stops it |
+| A deploy with a tested rollback | High | Production, reversible under stated conditions | A written rule (blast-radius grading), not in code beyond a short list of commands that wait for my approval |
+| A deploy without a tested rollback | High | Production, effects not cheaply put back | The same: beyond that short list, nothing stops it for lacking a rollback |
 | Destroying a protected machine | Could be attempted unattended | Large, hard to undo | A hook blocks the routes it knows and passes other routes to the same damage |
 
 The table shows what a single line from low to high would hide: the two deploys are the same
@@ -145,8 +145,8 @@ system are derived from what it did, not written from memory:
 questions: may this identity call this tool; what does this call do (read,
 write or secret, typed where the tool lives); must a person be asked. Autonomy
 is meant to be graduated there by the green, yellow and red classes above; the
-first question is enforced today, the second and third are in shadow apart
-from the secret-path denial and the two hook blocks, as
+first question is enforced today, the second is enforced for what a command
+does, and the third only for a short list of commands and the two hook blocks, as
 the status section below sets out. A new enforcement layer runs in *shadow*
 first, on a clock, before it blocks. The corridor is the subject of
 **[The Trust Plane](03-the-trust-plane.md)** (the gateway and its three
@@ -187,8 +187,9 @@ the part I have not yet proven.
 
 **The control room** is one cockpit for a person, phone first. *Now* is a
 decision inbox: what an agent cannot decide alone lands as a card with the
-evidence, answered once and applied once (single use is a reviewed rule, not a
-mechanism). *Work* shows missions with an owner, a status and the change that
+evidence. The record refuses a second answer. Single use of an approval is
+enforced for a short list of gateway commands, and I have not verified it
+everywhere. *Work* shows missions with an owner, a status and the change that
 did them. *Map* shows how the parts connect and follows a merge within about a
 minute. People and agents hold separate identities and credentials and pass the
 same gateway to the same services. A same-answer check compares what the
@@ -221,15 +222,18 @@ The December 2026 site notes cover [private memory](https://sinapsi.insalata-fre
 ## What is enforced today
 
 **Enforced by code.** The gateway decides which identity may call which tool,
-and an identity that is not granted a tool cannot call it. Reading secret
-paths is denied. Hooks block forcing an overwrite of a credential and
+and an identity that is not granted a tool cannot call it. Since 18 December
+2026 it also checks what a command does (read, write or secret), and a refused
+command does not run. Known secret paths are denied, by a heuristic. Since 22
+December 2026 a short list of commands waits for my approval, which covers the
+exact text, expires, and lets each command run at most once. The approval service
+changed on 23 December, and as of 24 December the new one had not run a listed
+command yet. Hooks block forcing an overwrite of a credential and
 destroying a protected machine, which is the mechanised part of the red floor.
 
-**Observe only.** The layer that classifies what a call does (read, write,
-secret) and decides whether a person must be asked records what it would have
-decided and blocks nothing; its review date once passed without a decision.
-The bridge that would carry an approval request to a person records the
-request and executes nothing.
+**Observe only.** Beyond that short list, the layer that decides whether a
+person must be asked records what it would have decided and blocks nothing. The
+review date of a shadow layer once passed without a decision.
 
 **Honour system.** The green and yellow grading is a judgement I wrote down,
 and so is the rest of the red floor. Emitting an event after a change is

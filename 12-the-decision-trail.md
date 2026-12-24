@@ -92,10 +92,11 @@ asks of every rule: a verdict says whether it bound or only watched.
 
 I should say where this stands. The envelope is a design I am building
 toward, and not every layer emits it today. Of the layers it lists, the
-gateway's access decision is enforced by code. The layer that classifies a
-command as read, write or secret observes and does not block. The bridge that
-would carry an approval request to a person records the request and executes
-nothing. The `enforced` field exists to say exactly that, per verdict.
+gateway's access decision is enforced by code. So is the check that classifies a
+command as read, write or secret, since 18 December 2026; before that it
+observed and did not block. Whether a person must be asked is enforced only for
+a short list of commands, since 22 December 2026, and observed or judged for the
+rest. The `enforced` field exists to say exactly that, per verdict.
 
 The envelope is the whole trick. It is **one shape for every decision**, so a
 single consumer can read the entire judging surface of the system without

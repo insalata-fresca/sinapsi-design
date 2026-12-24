@@ -124,18 +124,23 @@ whether a wrong call would be stopped, recorded, or neither.
 may call which tool, and an identity that has not been granted a tool cannot
 call it. A wrong call here is stopped.
 
-**Question two, what a call does, mostly observes.** The layer that classifies a
-call as read, write or secret runs in shadow on the command path. It records
-what it would have decided and blocks nothing. Two things do bind: reading
-secret paths is denied, and hooks on every surface block forcing an overwrite of
-a credential and destroying a protected machine. For everything else a wrong
-classification is recorded, not stopped.
+**Question two, what a call does, binds on the command path.** The layer that
+classifies a command as read, write or secret ran in shadow first: it recorded
+what it would have decided and blocked nothing. Since 18 December 2026 it
+enforces, and a refused command does not run. Known secret paths are denied, by
+a heuristic. The check is strict, home-made and not independently attack tested.
+Apart from it, hooks on every surface block forcing an overwrite of a credential
+and destroying a protected machine.
 
-**Question three, must a person be asked, is a judgement plus a record.** The
-bridge that would carry an approval request to me out of band records the
-request and executes nothing. The green and yellow grading is a judgement I wrote
-down, and nothing enforces it. A call I should have graded yellow and treated as
-green would be neither stopped nor flagged. At best it shows up in the record
+**Question three, must a person be asked, binds for a short list of commands.**
+Since 22 December 2026 those commands wait for my approval. An approval covers
+the exact text, expires, and lets each command run at most once. In a live test
+that day, a listed command without approval was refused, and so was a repeat of
+an approved one. The approval service changed on 23 December, and as of 24
+December the new one had not run a listed command yet. Beyond the list, the
+question is a judgement plus a record. The green and yellow grading is a
+judgement I wrote down, and nothing enforces it. A call I should have graded
+yellow and treated as green would not be stopped for that reason. At best it shows up in the record
 afterward, and emitting that record is itself a habit, except where a wrapper
 does it. The two hook-blocked actions are the only part of the red floor that
 code stops; the rest of it is written.
@@ -194,8 +199,8 @@ mechanism by pointing at a harmless payload, and the same applies to anything
 that bypasses the corridor or force-overwrites a credential.
 
 Here is what covers what. The normal gateway covers every call an identity makes
-through it, reads included, with the identity gate and the denial of secret
-paths. Outside it, access is limited by little: the two hook blocks that run on
+through it, reads included, with the identity gate, and commands also with the
+command check and the denial of known secret paths. Outside it, access is limited by little: the two hook blocks that run on
 every surface, and the per-occurrence approval, which is a written rule and not
 code. The repair path is for one person, me, the single human operator. That an
 agent does not use it on its own is also a written rule.
@@ -237,7 +242,8 @@ itself a judgement, since a read can disclose. The fix was to grade writes by
 If I cannot place a command confidently in green, it is yellow.
 
 As the passage above says, only the two hook-blocked actions of the red floor
-are mechanised, and the green/yellow line is on the honour system. The essay on
+are mechanised, and beyond the short list of commands that wait for my approval
+the green/yellow line is on the honour system. The essay on
 [honest labels](18-honest-labels.md) is about why I now say so next to each
 rule.
 
@@ -293,7 +299,7 @@ action waits on a human and nobody uses the thing.
 
 ## What I have not defended against
 
-This is a plain threat model, and the gateway itself is untested. I have not
+This is a plain threat model, and the gateway itself is untested against attack. I have not
 attacked it adversarially, and I have no comparison against a simpler baseline.
 A small pilot and two sets of hook fixtures exist (below). For each risk below I name what would
 still apply if the model were fooled.
@@ -313,9 +319,10 @@ and not the gateway, and it is a pilot, not a defence.
 **Untrusted content treated as an instruction.** Tool results, documents and
 captured lessons all reach the model as text, and it cannot reliably tell data
 from a command. If it is fooled, the identity can still call only the tools it
-was granted, secret paths still cannot be read, and the two hook-blocked actions
-stay blocked. Anything green by my own judgement inside the granted tools would
-go through.
+was granted, known secret paths are still denied, a command the check refuses
+still does not run, a listed command still waits for my approval, and the two
+hook-blocked actions stay blocked. Anything green by my own judgement that
+passes those checks would go through.
 
 **A read that leaks into a later call.** A fooled model can read something it is
 allowed to read and carry it into a write or a message it is also allowed to
@@ -393,9 +400,10 @@ I think the dangerous part of agent autonomy was never the model's reasoning but
 the raw credential in its hands. Caution is a property I cannot verify, and
 mediation is one I can build. That is a design bet, not a result, and I have not
 tested the gateway against someone trying to break it. What binds today is narrow: the
-identity gate, the denial of secret paths, and two hook blocks. Around them sit
-a shadow classifier, a written grading by blast radius, and review habits.
+identity gate, the command check, the denial of known secret paths, my approval
+for a short list of commands, and two hook blocks. Around them sit a written
+grading by blast radius and review habits.
 
-I want three things next: a decision on the shadow classifier, an adversarial
-test of the identity gate and the routes around the two hook blocks, and a check that every new
+I want two things next: an adversarial test of the identity gate, the command
+check and the routes around the two hook blocks, and a check that every new
 tool is routed through the corridor and none around it.

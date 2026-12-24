@@ -74,8 +74,8 @@ is **authorising one particular request** with it: the approval names the exact
 thing the card described, and nothing else. The third is **consuming** that
 authorisation so it cannot be used again. In a recorded test walk, a second
 answer to the same question was refused by the record. Single application of an
-approval is still a rule in my lab, not a mechanism, and I cannot name the
-check that refuses a second use of it.
+approval is enforced for a short list of gateway commands: the approval lets each
+one run at most once. I have not verified it everywhere.
 
 The design should handle three cases, and I have not shown that it does. If the
 target changes after approval, the approval should no longer match and the
@@ -140,7 +140,8 @@ identities and credentials. The cockpit reads decisions, missions and the map
 through the gateway under the person's identity. An agent reads the same
 services through the same gateway, as typed tool calls, under its own identity
 and never a borrowed one. Whether an identity may call a tool is enforced
-there. The layer that classifies what a call does is still in shadow. A person
+there, and so is the check on what a command does. Whether a person must be
+asked is enforced only for a short list of commands. A person
 gets a screen. An agent gets a tool result. The facts behind both are the same
 records.
 
@@ -245,7 +246,9 @@ most dangerous kind.
 
 ## A design: an approval that can be used once
 
-This section is a design only. None of it is built.
+This section is a design. Part of it has run since 22 December 2026, for a short
+list of gateway commands: an approval covers the exact text, expires, and lets
+each command run at most once. I have not verified it everywhere.
 
 An approval would be a grant with five parts: who approved it, which agent
 identity may use it, the exact target and action (kept as a digest of the
@@ -267,10 +270,12 @@ act, I am asked again. That is the price of an approval that means one thing.
 I would rather answer a repeated card than discover that one answer had quietly
 authorised something I never saw.
 
-Today none of this exists. Single application is the reviewed rule described above, and
-the bridge that would carry a request to me records it and executes nothing.
-This is a design, and the stale-target, expiry and partial-failure cases are the
-tests it would have to pass.
+Today the part named at the top of this section exists, for those commands. In a
+live test on 22 December, a listed command without approval was refused, two
+approved commands ran once each, and a repeat was refused. The approval service changed the next day, and as of 24 December
+the new one had not run a listed command yet. The rest is a design, and the
+stale-target, expiry and partial-failure cases are the tests it would have to
+pass.
 
 ---
 
@@ -333,8 +338,8 @@ the census: a register proves shape, not completeness.
 
 The next step is widening the same-answer check so that it covers more of the
 questions the cockpit and the agents both ask, and running it continuously
-instead of on demand. The harder step is making single use of an approval a
-mechanism, with a check I can name, and testing the stale-target, expiry and
+instead of on demand. The harder step is taking single use of an approval beyond
+the short list of gateway commands, and testing the stale-target, expiry and
 retry cases above on purpose. After that, I want to see whether the inbox holds
 up when the decisions are not mine alone.
 

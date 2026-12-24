@@ -112,7 +112,7 @@ A captured lesson is data, not an instruction. A label saying so does not stop
 a model from treating retrieved text as a command, and I do not rely on the
 label. What bounds the damage of a wrong or hostile lesson is the set of
 controls that still apply if the model is fooled. The identity can only call
-the tools it was granted. Secret paths cannot be read. Two destructive actions
+the tools it was granted. Known secret paths are denied. Two destructive actions
 are blocked by hooks. A six-run pilot found no session that followed a planted
 instruction, but that tests the model and not the gateway, so I treat the bound
 as a design claim, not a result ([the evidence page](https://sinapsi.insalata-fresca.ch/evidence.html)).

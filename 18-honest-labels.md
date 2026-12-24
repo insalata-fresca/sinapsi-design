@@ -139,7 +139,8 @@ Trail](12-the-decision-trail.md). The mistake is in how it gets described.
 
 A layer that only observes is not a gate. If a rule says "the command
 authoriser blocks this" and the authoriser is in shadow, the rule is false
-today, however true it will be later. In the lab, I now label a shadow layer as
+today, however true it will be later. My own command check was in shadow until
+18 December 2026, when it began to enforce. In the lab, I now label a shadow layer as
 what it is: it observes, it does not stop anything, and the rule that leans on
 it is honour system until the layer enforces. I add a line that tells the
 reader the practical consequence, which is that nothing mechanically stops them
@@ -148,12 +149,16 @@ permission.
 
 Here is how that sorts out in my lab today, because the essay would be
 decoration if I only gave the scheme. The gateway decides which identity may
-call which tool, and denies reading secret paths: those are mechanised. Two
-hooks block forcing an overwrite of a credential and destroying a protected
+call which tool, checks what a command does before it runs, and denies known
+secret paths: those are mechanised. The scope belongs to the label, so: the
+command check is strict, home-made and not independently attack tested, and the
+secret-path denial is a heuristic. Two hooks block forcing an overwrite of a credential and destroying a protected
 machine: mechanised, and that is only the mechanised part of the red floor.
-The layer that classifies what a call does and decides whether a person must be
-asked is in shadow, and so is the bridge that would carry an approval request
-out of band. The grading of work by blast radius into green, yellow and red is
+My approval is mechanised for a short list of gateway commands: it covers the
+exact text, expires, and lets each command run at most once. The approval service
+changed on 23 December 2026, and as of 24 December the new one had not run a
+listed command yet. Beyond that list, the layer that decides whether a person
+must be asked is in shadow. The grading of work by blast radius into green, yellow and red is
 honour system, as is the rest of the red floor, the rule that code lands
 through a reviewed pull request, and the rule that a person approves a change
 to the rules, since nothing binds that approval to the exact revision that

@@ -110,9 +110,10 @@ cross the [agent corridor](10-the-tool-plane.md) like every other agent call.
 That gives each call the three questions the corridor always asks. May this
 identity call this tool? What does this call do: read, write or touch a
 secret? Must a person be asked first? The first question is enforced by code
-today. The other two are answered by a layer that currently runs in shadow,
-apart from the secret-path denial and two hook blocks: it
-records what it would have decided and blocks nothing. The application does not
+today, and so is the second for what a command does. The third is enforced only
+for a short list of commands that wait for my approval, and by two hook blocks.
+Beyond that, a layer in shadow records what it would have decided and blocks
+nothing. The application does not
 implement any of them. It declares what each tool does, and the corridor
 applies that. The [trust plane](03-the-trust-plane.md) essay describes why I want that
 answered in one place and not once per application.

@@ -46,11 +46,11 @@ Here are six actions, each placed on the three properties separately.
 
 | Action | Autonomy (runs without a person?) | Reach (what it can touch or disclose) | What makes it accountable |
 |---|---|---|---|
-| An agent reads a private document unattended | High | Small and bounded, but a read can disclose what it contains | Enforced by the gateway: an identity that is not granted the tool cannot call it, and secret paths are denied. What I grant is a judgement |
+| An agent reads a private document unattended | High | Small and bounded, but a read can disclose what it contains | Enforced by the gateway: an identity that is not granted the tool cannot call it, and known secret paths are denied. What I grant is a judgement |
 | An agent opens a pull request | High | The diff is reviewable, but opening it can trigger builds, previews and notifications | A written rule: code lands through a reviewed pull request. Nothing checks it |
 | A merge after an independent review | Medium: a different session or model reviews, and I approve the plan | The main line, other people's work, anything downstream that acts on a merge | A written rule: the session that built a change does not merge it. Nothing enforces it, and there is one human operator |
-| A deploy with a tested rollback | High | Production, but reversible under stated conditions: a flag, a rollback I have exercised | The grading by blast radius is a written rule. The layer that classifies the call is observed in shadow |
-| A deploy without a tested rollback | High, the same as above | Production, with effects I cannot cheaply put back | The same: a written rule and a shadow layer, so nothing stops it |
+| A deploy with a tested rollback | High | Production, but reversible under stated conditions: a flag, a rollback I have exercised | The grading by blast radius is a written rule. The gateway checks what a command does, but beyond a short list of commands that wait for my approval the grading is not in code |
+| A deploy without a tested rollback | High, the same as above | Production, with effects I cannot cheaply put back | The same: beyond that short list, nothing stops it for lacking a rollback |
 | Destroying a protected machine | An agent could attempt it unattended | Large and hard to undo | A hook blocks the routes it knows and passes other routes to the same damage (fixtures: 5 of 5 blocked, 1 of 4 other routes blocked) |
 
 The table shows what a single line from low to high would hide. Autonomy is high in most rows, yet
