@@ -177,8 +177,9 @@ and watched is not. Status: design only. I have no escalation-rate target.
 ## What I'm learning in the lab
 
 - **Nothing in this essay is running as a mechanism.** What binds today is the
-  gateway's grants, the denial of secret-path reads, and two hooks. The command
-  classifier and the approval bridge only observe. The rest of this essay is
+  gateway's grants, its command check, the denial of known secret paths, my
+  approval for a short list of commands, and two hooks. Beyond that list, whether
+  to ask a person is only observed or judged. The rest of this essay is
   what I think the next layer should be, and I may be wrong about it.
 - **I have no evidence the ledger would beat something simpler.** A plain,
   hand-kept list of what may auto-proceed might do the same job with far less

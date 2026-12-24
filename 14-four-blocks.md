@@ -139,8 +139,10 @@ through. It does not reach around it, even when reaching around would be
 faster. This is the seam where the rules about blast radius apply: a
 reversible action proceeds and is audited, a stateful or wide one asks a
 person, and some are never autonomous. Only part of that is enforced. The
-gateway enforces which identity may call which tool, and hooks block two
-things everywhere. The grading by blast radius is a judgement written down.
+gateway enforces which identity may call which tool and checks what a command
+does, a short list of commands waits for my approval, and hooks block two
+things everywhere. Beyond that, the grading by blast radius is a judgement
+written down.
 I wrote the long form of this in [The
 Trust Plane](03-the-trust-plane.md), and the corridor is simply that idea with
 a plainer name.
@@ -169,10 +171,11 @@ whether it reads, writes or touches a secret, as typed where the tool lives?
 Must a person be asked? Autonomy is graduated by blast radius, and a new
 enforcement layer runs in shadow first, on a clock, before it is allowed to
 block anything. The earlier essays call this the trust plane or the tool plane.
-Those names stay as titles, and the thing is now just the corridor. The
-Of the three questions, only the first is fully enforced by code today; the
-secret-path denial and the two hooks also bind. The layer
-that classifies a call and decides whether a person must be asked is in
+Those names stay as titles, and the thing is now just the corridor.
+Of the three questions, the first two are enforced by code today, the second for
+what a command does, and the two hooks also bind. The third is enforced only for
+a short list of commands that wait for my approval. Beyond that list, the layer
+that decides whether a person must be asked is in
 shadow: it records what it would have decided and blocks nothing. The detail
 is in [The Trust Plane](03-the-trust-plane.md).
 
@@ -266,8 +269,8 @@ included, that treats that as a detail.
 
 Some pieces are also not mature in the lab itself. The data platform is a
 design study. The meaning domain of the knowledge service, the layer that
-records what each piece of data means, is not proven. The corridor's newer
-enforcement layers are still in shadow, and the map does not turn a shadow
+records what each piece of data means, is not proven. Part of the corridor's
+newer enforcement is still in shadow, and the map does not turn a shadow
 layer into a blocking one. A map is a claim about structure. It makes no claim
 that every box is finished.
 
